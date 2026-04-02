@@ -2,37 +2,55 @@
 
 > **The agent that never stops.**
 
-An autonomous, cloud-agnostic agent framework that maintains persistent, adaptive progress on any body of work — without requiring human intervention.
+An autonomous agent framework built on one idea: a single markdown file is all you need for persistent, accountable, self-learning AI operations.
+
+Drop `CONTINUITY.md` into any project. The agent reads it, does the work, updates the file, learns from mistakes, and picks up where it left off next time.
 
 Created by **Gaurav** — [Mindweave Technologies](https://mindweave.tech)
 
 ---
 
-## The Problem
-
-Solo founders, indie hackers, and small teams share a universal bottleneck: **consistency**. Not talent. Not ideas. Not hours. Consistency.
-
-You're juggling 4 ventures — a SaaS product, a franchise, a D2C brand, a tech company. Some days you ship. Some days life takes over. Projects stall. Momentum dies. Not because the work is hard — because no one showed up today.
-
-**Continuity solves this.** It's the teammate that always shows up.
-
 ## How It Works
 
 ```
-Fixed schedule → Read state → Decide what matters → Execute → Update state → Sleep
+CLAUDE.md (instructions)     CONTINUITY.md (state)
+┌─────────────────────┐      ┌──────────────────────────────┐
+│ Read state first.    │      │ Active Tasks:                │
+│ Never prompt user.   │─────>│  [TODO] Build dashboard      │
+│ If stuck → BLOCKED.  │      │  [BLOCKED] Send emails       │
+│ Move to next task.   │      │                              │
+│ Learn from mistakes. │      │ Lessons:                     │
+│                      │      │  - Email connector critical  │
+└─────────────────────┘      └──────────────────────────────┘
+         │                              │
+         └──────── Claude Code ─────────┘
+                  (the engine)
 ```
 
-1. **CONTINUITY.md** — A markdown file containing your business state: ventures, priorities, decisions, constraints, connectors, and run history. The link between you and the agent.
+1. **CONTINUITY.md** — Your state file. Active tasks with status/owner/deadline/criteria, a lessons section that accumulates wisdom, and an audit trail of every cycle.
 
-2. **Core Agent** — Reads CONTINUITY.md, understands context, and produces a structured execution plan using Claude Opus 4.6.
+2. **CLAUDE.md** — Operating instructions. Tells Claude Code to read CONTINUITY.md first, execute tasks autonomously, never prompt for input, and update state after every action.
 
-3. **Micro-Agents** — Specialized workers (Code, Comms, Sales, Research, Docs, Ops) spawned on demand to execute tasks in parallel.
-
-4. **Swarm Orchestrator** — Manages parallel execution, timeouts, retries, and result aggregation.
+3. **Claude Code** — The execution engine. Reads both files, picks the highest-priority task, does the work, marks it done, learns, moves to the next one.
 
 The schedule is fixed. The work is always different.
 
 ## Quick Start
+
+### Option 1: Bootstrap a new project
+
+```bash
+# Copy the framework template into any project
+cp continuity-framework.md /path/to/your/project/CONTINUITY.md
+
+# Add the protocol to your CLAUDE.md (or create one)
+# Just add: "On every session, read CONTINUITY.md first."
+
+# Run Claude Code — it will explore the project, fill in real state, and start working
+cd /path/to/your/project && claude
+```
+
+### Option 2: Use the Python runtime
 
 ```bash
 # Clone
@@ -49,93 +67,107 @@ export ANTHROPIC_API_KEY=sk-ant-...
 
 # Run one cycle
 continuity run
-
-# Check status
-continuity status
-
-# View priorities
-continuity priorities
 ```
 
-## GitHub Actions (Automated Daily)
+## CONTINUITY.md Format
 
-The repo includes a GitHub Action that runs daily at 6:50 AM IST:
+Every task is a block of key-value pairs:
 
-1. Add `ANTHROPIC_API_KEY` to your repo secrets
-2. Push to main
-3. The agent runs every morning and creates a PR with its changes
-
-## Architecture
-
+```markdown
+- **Task:** Follow up with 10 warm leads
+- **Venture:** PlacementPilot [60%]
+- **Owner:** agent
+- **Deadline:** 2026-04-04
+- **Status:** IN_PROGRESS
+- **Success Criteria:** 10 personalized emails drafted and reviewed
+- **Outcome:**
 ```
-┌─────────────────────────────────────────────┐
-│              CONTINUITY RUNTIME             │
-│                                             │
-│  Trigger → Core Agent → Swarm → State Update│
-│  (Cron)    (Opus 4.6)   (Parallel)  (MD)   │
-│                                             │
-│  Micro-Agents:                              │
-│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐       │
-│  │ Code │ │Comms │ │ Docs │ │Sales │ ...   │
-│  └──────┘ └──────┘ └──────┘ └──────┘       │
-└─────────────────────────────────────────────┘
+
+Status values: `TODO` → `IN_PROGRESS` → `DONE` or `BLOCKED` or `SKIPPED`
+
+The agent fills in `Outcome` when done. If it can't proceed, it writes exactly what's missing and moves on.
+
+### Self-Learning
+
+The Lessons section accumulates wisdom across cycles:
+
+```markdown
+- **Lesson:** Email connector is the #1 bottleneck
+- **Date:** 2026-04-03
+- **Context:** 4 consecutive cycles unable to send outreach emails
+- **Action:** Escalate to human — this blocks 60% of work
 ```
+
+The agent reads lessons before starting any task. If a lesson says X doesn't work, it won't try X again.
+
+## The Prime Directive
+
+> **Never prompt the user for input. Never ask questions. Never wait.**
+
+If the agent needs information:
+1. Check Lessons — a previous cycle may have solved this
+2. Check Standing Decisions — the human may have pre-decided
+3. Check the codebase and available tools
+4. If still stuck: mark `BLOCKED`, write why, move to next task
+
+## Dashboard
+
+The heartbeat dashboard shows real-time pipeline status and a bird's-eye view of all tasks, health, blockers, and lessons.
+
+```bash
+python serve.py    # http://localhost:5111
+```
+
+Health indicators:
+- **RUNNING** — tasks actively being executed
+- **READY** — TODO tasks waiting for next cycle
+- **STUCK** — all actionable tasks are BLOCKED
+- **STALE** — no cycle run in 24+ hours
+- **IDLE** — no tasks at all
+- **COMPLETE** — all tasks DONE
 
 ## CLI Commands
 
 | Command | Description |
 |---------|-------------|
 | `continuity run` | Execute one cycle |
-| `continuity status` | Show current state |
-| `continuity priorities` | List top priorities |
+| `continuity status` | Show current state summary |
+| `continuity tasks` | Show active tasks with status |
+| `continuity lessons` | Show accumulated lessons |
 | `continuity history` | Show run history |
 
 ## Project Structure
 
 ```
 continuity/
-├── CONTINUITY.md              # Your business state (edit this)
+├── CONTINUITY.md              # State file (the single source of truth)
+├── CLAUDE.md                  # Agent operating instructions
+├── continuity-framework.md    # Bootstrap template for new projects
 ├── continuity.config.yaml     # Runtime configuration
 ├── continuity/
-│   ├── __init__.py
 │   ├── cli.py                 # CLI entry point
-│   ├── runtime.py             # Main execution engine
-│   ├── core_agent.py          # Decision engine (Claude)
-│   ├── agents.py              # Micro-agents + swarm
+│   ├── runtime.py             # Execution engine (pipeline)
+│   ├── core_agent.py          # Decision engine (Claude API)
+│   ├── agents.py              # Micro-agents + swarm orchestrator
 │   ├── connectors.py          # External service connectors
 │   └── state.py               # State reader/writer
-├── .github/
-│   └── workflows/
-│       └── continuity.yml     # Daily scheduled execution
+├── serve.py                   # Dashboard SSE server + API
+├── heartbeat.html             # Live dashboard
 ├── tests/
-├── pyproject.toml
-└── README.md
+└── pyproject.toml
 ```
 
 ## Key Concepts
 
-**Fixed Rhythm, Adaptive Work** — A Benedictine monk does the same prayer at 6 AM for 1500 years. Continuity wakes at 6:50 AM and does whatever the business needs *today*.
+**One File** — CONTINUITY.md is the entire state. Human seeds it. Agent maintains it. Human overrides. No database, no external service, no vendor lock-in.
 
-**CONTINUITY.md as Shared Memory** — Human seeds it. Agent maintains it. Human overrides. The file is both human-readable and agent-parseable.
+**Action-Driven** — Every entry is a concrete task with measurable success criteria and an outcome. No vague priorities.
 
-**Swarm, Not Monolith** — The Core Agent doesn't do the work. It orchestrates micro-agents that execute in parallel.
+**Accountable** — Every task has an owner, deadline, and status. The audit trail shows exactly what happened each cycle.
 
-**Cloud-Agnostic** — Runs on your laptop, GitHub Actions, a VPS, a Raspberry Pi, or Docker. No vendor lock-in.
+**Self-Learning** — The Lessons section is an ever-growing knowledge base. The agent references it before making decisions. Mistakes get recorded so they don't repeat.
 
-## Self-Building
-
-This framework is designed to build itself. The initial spec + CONTINUITY.md is enough for a scheduled Claude instance to generate code, write tests, create docs, and iterate daily. The framework demonstrates its own value by building itself autonomously.
-
-## Roadmap
-
-- [x] Core framework (state, agent, runtime, CLI)
-- [ ] GitHub connector (commits, PRs, issues)
-- [ ] Email connector
-- [ ] Telegram connector + notifications
-- [ ] MiroFish integration (prediction layer)
-- [ ] Dashboard / observability
-- [ ] Plugin system for custom agents
-- [ ] Multi-user support
+**Cloud-Agnostic** — Runs with Claude Code on your laptop, via GitHub Actions, on a VPS, or a Raspberry Pi.
 
 ## License
 
@@ -143,5 +175,5 @@ MIT — Fork it. Run it. Build on it.
 
 ---
 
-*Continuity — Created by Gaurav, Mindweave Technologies*
+*Continuity v0.2.0 — Created by Gaurav, Mindweave Technologies*
 *The agent that never stops.*

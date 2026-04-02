@@ -855,6 +855,169 @@
     display: block;
   }
 
+  /* ── State Panel ── */
+  .state-panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+  }
+
+  .state-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .state-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .health-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+
+  .health-badge.RUNNING  { color: var(--rhythm);  border-color: var(--rhythm);  background: rgba(52,211,153,0.08); }
+  .health-badge.READY    { color: var(--intelligence); border-color: var(--intelligence); background: rgba(96,165,250,0.08); }
+  .health-badge.STUCK    { color: #ef4444; border-color: #ef4444; background: rgba(239,68,68,0.08); }
+  .health-badge.STALE    { color: #f59e0b; border-color: #f59e0b; background: rgba(245,158,11,0.08); }
+  .health-badge.IDLE     { color: var(--text-dim); border-color: var(--border); background: var(--surface); }
+  .health-badge.COMPLETE { color: var(--accent); border-color: var(--accent); background: var(--accent-glow); }
+
+  .health-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: livePulse 1.5s ease-in-out infinite;
+  }
+
+  .state-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .state-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .state-card.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .state-card-title {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+  }
+
+  .task-row:last-child { border-bottom: none; }
+
+  .task-status {
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .task-status.TODO         { color: var(--text-muted); background: rgba(255,255,255,0.05); }
+  .task-status.IN_PROGRESS  { color: #fbbf24; background: rgba(251,191,36,0.1); }
+  .task-status.BLOCKED      { color: #ef4444; background: rgba(239,68,68,0.1); }
+  .task-status.DONE         { color: var(--rhythm); background: rgba(52,211,153,0.1); }
+  .task-status.SKIPPED      { color: var(--text-dim); background: rgba(255,255,255,0.03); }
+
+  .task-name {
+    color: var(--text);
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .task-venture {
+    color: var(--text-dim);
+    font-size: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 0.75rem;
+  }
+
+  .stat-label { color: var(--text-dim); }
+  .stat-value { color: var(--text); font-weight: 600; }
+  .stat-value.warn { color: #f59e0b; }
+  .stat-value.bad  { color: #ef4444; }
+
+  .blocker-item {
+    font-size: 0.7rem;
+    color: #ef4444;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.5;
+  }
+
+  .blocker-item:last-child { border-bottom: none; }
+
+  .lesson-item {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.5;
+  }
+
+  .lesson-item:last-child { border-bottom: none; }
+
+  .lesson-date {
+    color: var(--text-dim);
+    font-size: 0.6rem;
+  }
+
+  .empty-state {
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    font-style: italic;
+  }
+
   /* ── Responsive ── */
   @media (max-width: 768px) {
     .canvas { height: 500px; }
@@ -865,6 +1028,7 @@
     .agent-line { height: 120px !important; }
     .pillars { gap: 24px; flex-wrap: wrap; }
     header h1 { font-size: 1.6rem; }
+    .state-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -1291,6 +1455,126 @@
   // Only connect if served over HTTP (not file://)
   if (location.protocol !== 'file:') {
     connect();
+  }
+})();
+</script>
+
+<!-- State Panel -->
+<div class="state-panel" id="state-panel">
+  <div class="state-header">
+    <span class="state-title">State</span>
+    <span class="health-badge IDLE" id="health-badge">
+      <span class="health-dot"></span>
+      <span id="health-text">Loading</span>
+    </span>
+  </div>
+  <div class="state-grid">
+    <!-- Tasks -->
+    <div class="state-card full-width">
+      <div class="state-card-title">Active Tasks</div>
+      <div id="tasks-list"><span class="empty-state">Loading...</span></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="state-card">
+      <div class="state-card-title">Cycle Stats</div>
+      <div id="stats-list"><span class="empty-state">No data</span></div>
+    </div>
+
+    <!-- Blockers -->
+    <div class="state-card">
+      <div class="state-card-title">Blockers</div>
+      <div id="blockers-list"><span class="empty-state">None</span></div>
+    </div>
+
+    <!-- Lessons -->
+    <div class="state-card full-width">
+      <div class="state-card-title">Lessons Learned</div>
+      <div id="lessons-list"><span class="empty-state">No lessons yet</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  function renderState(data) {
+    // Health badge
+    const badge = document.getElementById('health-badge');
+    const healthText = document.getElementById('health-text');
+    badge.className = 'health-badge ' + data.health;
+    healthText.textContent = data.health;
+
+    // Tasks
+    const tasksList = document.getElementById('tasks-list');
+    if (data.tasks && data.tasks.length > 0) {
+      tasksList.innerHTML = data.tasks.map(function(t) {
+        var status = t.Status || 'UNKNOWN';
+        var name = t.Task || '—';
+        var venture = t.Venture || '';
+        if (name.length > 60) name = name.substring(0, 60) + '...';
+        return '<div class="task-row">' +
+          '<span class="task-status ' + status + '">' + status + '</span>' +
+          '<span class="task-name">' + name + '</span>' +
+          '<span class="task-venture">' + venture + '</span>' +
+          '</div>';
+      }).join('');
+    } else {
+      tasksList.innerHTML = '<span class="empty-state">No active tasks</span>';
+    }
+
+    // Stats
+    var statsList = document.getElementById('stats-list');
+    if (data.last_run && data.last_run.cycle_id) {
+      var lr = data.last_run;
+      var completed = lr.tasks_completed || '0';
+      var attempted = lr.tasks_attempted || '0';
+      var failed = lr.tasks_failed || '0';
+      var failClass = parseInt(failed) > 0 ? 'bad' : '';
+      statsList.innerHTML =
+        '<div class="stat-row"><span class="stat-label">Last cycle</span><span class="stat-value">' + (lr.cycle_id || '—') + '</span></div>' +
+        '<div class="stat-row"><span class="stat-label">Duration</span><span class="stat-value">' + (lr.duration || '—') + '</span></div>' +
+        '<div class="stat-row"><span class="stat-label">Completed</span><span class="stat-value">' + completed + '/' + attempted + '</span></div>' +
+        '<div class="stat-row"><span class="stat-label">Failed</span><span class="stat-value ' + failClass + '">' + failed + '</span></div>' +
+        '<div class="stat-row"><span class="stat-label">Lessons</span><span class="stat-value">' + (data.lessons ? data.lessons.length : 0) + '</span></div>';
+    } else {
+      statsList.innerHTML = '<span class="empty-state">No cycles run yet</span>';
+    }
+
+    // Blockers
+    var blockersList = document.getElementById('blockers-list');
+    if (data.blockers && data.blockers.length > 0) {
+      blockersList.innerHTML = data.blockers.map(function(b) {
+        return '<div class="blocker-item">' + b + '</div>';
+      }).join('');
+    } else {
+      blockersList.innerHTML = '<span class="empty-state">None</span>';
+    }
+
+    // Lessons
+    var lessonsList = document.getElementById('lessons-list');
+    if (data.lessons && data.lessons.length > 0) {
+      lessonsList.innerHTML = data.lessons.map(function(l) {
+        return '<div class="lesson-item">' +
+          '<span>' + (l.Lesson || '—') + '</span> ' +
+          '<span class="lesson-date">' + (l.Date || '') + '</span>' +
+          '</div>';
+      }).join('');
+    } else {
+      lessonsList.innerHTML = '<span class="empty-state">No lessons yet — will accumulate as cycles run</span>';
+    }
+  }
+
+  function fetchState() {
+    fetch('/api/state')
+      .then(function(r) { return r.json(); })
+      .then(renderState)
+      .catch(function() {});
+  }
+
+  // Fetch on load and every 10 seconds
+  if (location.protocol !== 'file:') {
+    fetchState();
+    setInterval(fetchState, 10000);
   }
 })();
 </script>

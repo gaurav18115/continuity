@@ -58,9 +58,9 @@
 - **Venture:** Mindweave [10%]
 - **Owner:** agent
 - **Deadline:** 2026-04-04
-- **Status:** IN_PROGRESS
+- **Status:** DONE
 - **Success Criteria:** heartbeat.html shows tasks with statuses, health indicator, blockers, lessons count — all parsed from CONTINUITY.md via /api/state
-- **Outcome:**
+- **Outcome:** State panel added below pipeline visualization. Shows health badge (color-coded), task list with status pills, cycle stats, blockers, lessons. Auto-refreshes every 10s via /api/state.
 
 - **Task:** Add /api/state JSON endpoint to serve.py
 - **Venture:** Mindweave [10%]
@@ -74,9 +74,9 @@
 - **Venture:** Mindweave [10%]
 - **Owner:** agent
 - **Deadline:** 2026-04-04
-- **Status:** TODO
+- **Status:** DONE
 - **Success Criteria:** README reflects CONTINUITY.md + CLAUDE.md architecture, self-learning loop, Active Tasks format, bootstrap framework
-- **Outcome:**
+- **Outcome:** README rewritten for v0.2.0. Shows CLAUDE.md + CONTINUITY.md architecture diagram, Prime Directive, self-learning loop, dashboard health indicators, bootstrap quick start, CLI reference.
 
 ## Backlog
 
