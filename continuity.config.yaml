@@ -1,0 +1,86 @@
+# Continuity Agent Runtime Configuration
+
+runtime:
+  name: "mindweave-continuity"
+  version: "0.1.0"
+  author: "Gaurav — Mindweave Technologies"
+
+state:
+  file: "./CONTINUITY.md"
+  backup: true
+  backup_dir: "./history/"
+  max_history_entries: 100
+
+agent:
+  provider: "anthropic"
+  model: "claude-opus-4-6"
+  max_tokens: 8192
+  temperature: 0.3
+
+triggers:
+  - type: cron
+    schedule: "50 1 * * *"  # 6:50 AM IST (UTC+5:30)
+    enabled: true
+  - type: webhook
+    port: 8080
+    enabled: false
+  - type: loop
+    cooldown: 60
+    max_cycles: 50
+    enabled: false
+
+swarm:
+  max_parallel_agents: 5
+  max_task_duration_minutes: 30
+  retry_limit: 3
+  nested_spawn_depth: 2
+
+connectors:
+  github:
+    enabled: true
+    token_env: "GITHUB_TOKEN"
+    repos:
+      - "mindweave-tech/continuity"
+      - "mindweave-tech/placementpilot"
+    branch_prefix: "claude/"
+    auto_merge: false
+  filesystem:
+    enabled: true
+    workspace: "./workspace"
+    drafts_dir: "./drafts"
+    artifacts_dir: "./artifacts"
+  email:
+    enabled: false
+    provider: "gmail"
+  telegram:
+    enabled: false
+    bot_token_env: "TELEGRAM_BOT_TOKEN"
+    notify_chat_id_env: "TELEGRAM_CHAT_ID"
+  linkedin:
+    enabled: false
+  web_search:
+    enabled: true
+
+notifications:
+  telegram:
+    enabled: false
+    on: [cycle_complete, error, human_needed]
+  console:
+    enabled: true
+    on: [cycle_complete, error, human_needed]
+
+logging:
+  level: "info"
+  file: "./logs/continuity.log"
+  rotate: "daily"
+  console: true
+
+safety:
+  max_cycles_per_day: 10
+  max_api_cost_per_day_usd: 5.00
+  require_human_approval:
+    - deploy
+    - financial_transaction
+    - delete_data
+    - public_post
+    - send_email

@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continuity — Heartbeat</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-subtle: #111111;
+    --surface: #171717;
+    --border: #262626;
+    --text: #fafafa;
+    --text-muted: #a3a3a3;
+    --text-dim: #525252;
+    --accent: #a78bfa;
+    --accent-glow: rgba(167, 139, 250, 0.15);
+    --accent-bright: #c4b5fd;
+    --pulse-color: rgba(167, 139, 250, 0.4);
+    --agent-code: #34d399;
+    --agent-comms: #60a5fa;
+    --agent-docs: #fbbf24;
+    --agent-research: #f472b6;
+    --agent-sales: #fb923c;
+    --agent-ops: #a78bfa;
+    --rhythm: #34d399;
+    --intelligence: #60a5fa;
+    --memory: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  @font-face {
+    font-family: 'System Inter';
+    src: local('Inter'), local('SF Pro Display'), local('Segoe UI'), local('Helvetica Neue');
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'System Inter', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Pillar background glows ── */
+  .pillars-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .pillar-glow {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    filter: blur(180px);
+    opacity: 0.06;
+    animation: pillarDrift 20s ease-in-out infinite;
+  }
+
+  .pillar-glow.rhythm {
+    background: var(--rhythm);
+    top: 10%;
+    left: 5%;
+    animation-delay: 0s;
+  }
+
+  .pillar-glow.intelligence {
+    background: var(--intelligence);
+    top: 40%;
+    right: 5%;
+    animation-delay: -7s;
+  }
+
+  .pillar-glow.memory-glow {
+    background: var(--memory);
+    bottom: 5%;
+    left: 30%;
+    animation-delay: -14s;
+  }
+
+  @keyframes pillarDrift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -20px) scale(1.1); }
+    66% { transform: translate(-20px, 30px) scale(0.9); }
+  }
+
+  /* ── Header ── */
+  header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 60px 20px 20px;
+  }
+
+  header h1 {
+    font-size: 2.4rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+
+  header h1 span {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  header p {
+    margin-top: 10px;
+    font-size: 1rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    font-style: italic;
+  }
+
+  /* ── Main canvas ── */
+  .canvas {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 900px;
+    height: 700px;
+    margin: 20px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── SVG heartbeat line ── */
+  .heartbeat-line {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    opacity: 0.08;
+    z-index: 0;
+  }
+
+  .heartbeat-path {
+    stroke: var(--accent);
+    stroke-width: 2;
+    fill: none;
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+    animation: drawHeartbeat 4s ease-in-out infinite;
+  }
+
+  @keyframes drawHeartbeat {
+    0% { stroke-dashoffset: 1200; opacity: 0.3; }
+    50% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: -1200; opacity: 0.3; }
+  }
+
+  /* ── Loop ring ── */
+  .loop-ring {
+    position: absolute;
+    width: 440px;
+    height: 440px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .loop-ring::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--accent);
+    animation: ringRotate 8s linear infinite;
+    filter: drop-shadow(0 0 6px var(--pulse-color));
+  }
+
+  @keyframes ringRotate {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ── Outer orbit for steps ── */
+  .orbit {
+    position: absolute;
+    width: 440px;
+    height: 440px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* ── Step nodes on the loop ── */
+  .step {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transform: translate(-50%, -50%);
+  }
+
+  .step-dot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all 0.4s ease;
+    position: relative;
+    z-index: 2;
+  }
+
+  .step-label {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  /* Step positions on the circle (6 steps, clock positions) */
+  .step-trigger    { top: 2%;   left: 50%; }
+  .step-read       { top: 25%;  left: 93%; }
+  .step-decide     { top: 75%;  left: 93%; }
+  .step-swarm      { top: 98%;  left: 50%; }
+  .step-update     { top: 75%;  left: 7%; }
+  .step-sleep      { top: 25%;  left: 7%; }
+
+  /* Pulse animation on active step */
+  .step-dot::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    opacity: 0;
+    animation: stepPulse var(--step-duration, 8s) ease-in-out infinite;
+  }
+
+  .step-trigger .step-dot::before    { animation-delay: var(--step-delay, 0s); }
+  .step-read .step-dot::before       { animation-delay: var(--step-delay, 1.33s); }
+  .step-decide .step-dot::before     { animation-delay: var(--step-delay, 2.66s); }
+  .step-swarm .step-dot::before      { animation-delay: var(--step-delay, 4s); }
+  .step-update .step-dot::before     { animation-delay: var(--step-delay, 5.33s); }
+  .step-sleep .step-dot::before      { animation-delay: var(--step-delay, 6.66s); }
+
+  @keyframes stepPulse {
+    0%, 10% { opacity: 0; transform: scale(0.8); }
+    12.5% { opacity: 1; transform: scale(1); }
+    25% { opacity: 0; transform: scale(1.3); }
+    100% { opacity: 0; transform: scale(0.8); }
+  }
+
+  /* ── Traveling light on the ring ── */
+  .traveler {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--accent-bright);
+    border-radius: 50%;
+    box-shadow: 0 0 16px var(--accent), 0 0 40px var(--pulse-color);
+    top: 50%;
+    left: 50%;
+    offset-path: circle(220px);
+    animation: travel 8s linear infinite;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+  }
+
+  @keyframes travel {
+    0% { offset-distance: 0%; }
+    100% { offset-distance: 100%; }
+  }
+
+  /* Fallback for browsers without offset-path */
+  @supports not (offset-path: circle(220px)) {
+    .traveler {
+      animation: travelFallback 8s linear infinite;
+    }
+    @keyframes travelFallback {
+      0%   { transform: translate(-50%, -50%) rotate(0deg) translateX(220px) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg) translateX(220px) rotate(-360deg); }
+    }
+  }
+
+  /* ── Center core ── */
+  .core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120px;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+  }
+
+  .core-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    opacity: 0.3;
+    animation: coreBreathe 4s ease-in-out infinite;
+  }
+
+  .core-ring:nth-child(2) {
+    inset: -12px;
+    opacity: 0.15;
+    animation-delay: 0.5s;
+    border-color: var(--accent);
+  }
+
+  .core-ring:nth-child(3) {
+    inset: -24px;
+    opacity: 0.07;
+    animation-delay: 1s;
+    border-color: var(--accent);
+  }
+
+  @keyframes coreBreathe {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.08); opacity: 0.5; }
+  }
+
+  .core-label {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    font-weight: 600;
+    z-index: 2;
+  }
+
+  .core-icon {
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+    z-index: 2;
+    animation: coreHeartbeat 2s ease-in-out infinite;
+  }
+
+  @keyframes coreHeartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.15); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.1); }
+    60% { transform: scale(1); }
+  }
+
+  /* ── Swarm fan-out ── */
+  .swarm-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 700px;
+    height: 700px;
+    pointer-events: none;
+  }
+
+  .agent-line {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    width: 1px;
+    height: 0;
+    transform-origin: bottom center;
+    overflow: visible;
+  }
+
+  .agent-line::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -0.5px;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(to top, var(--border), transparent);
+    opacity: 0.4;
+  }
+
+  .agent-line .line-pulse {
+    position: absolute;
+    bottom: 0;
+    left: -2px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    animation: linePulseUp 8s ease-in-out infinite;
+  }
+
+  @keyframes linePulseUp {
+    0%, 45% { bottom: 0; opacity: 0; }
+    50% { bottom: 0; opacity: 1; }
+    62% { bottom: 100%; opacity: 1; }
+    65% { bottom: 100%; opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  /* Agent positions — fan out from bottom (swarm node) */
+  .agent-line:nth-child(1) { transform: rotate(-75deg); height: 170px; }
+  .agent-line:nth-child(2) { transform: rotate(-45deg); height: 170px; }
+  .agent-line:nth-child(3) { transform: rotate(-15deg); height: 170px; }
+  .agent-line:nth-child(4) { transform: rotate(15deg);  height: 170px; }
+  .agent-line:nth-child(5) { transform: rotate(45deg);  height: 170px; }
+  .agent-line:nth-child(6) { transform: rotate(75deg);  height: 170px; }
+
+  .agent-node {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    pointer-events: auto;
+  }
+
+  .agent-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .agent-dot::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    opacity: 0;
+    animation: agentGlow var(--agent-duration, 8s) ease-in-out infinite;
+  }
+
+  .agent-line:nth-child(1) .agent-dot::after { border-color: var(--agent-code);     animation-delay: var(--agent-delay, 4.2s); }
+  .agent-line:nth-child(2) .agent-dot::after { border-color: var(--agent-comms);    animation-delay: var(--agent-delay, 4.4s); }
+  .agent-line:nth-child(3) .agent-dot::after { border-color: var(--agent-docs);     animation-delay: var(--agent-delay, 4.6s); }
+  .agent-line:nth-child(4) .agent-dot::after { border-color: var(--agent-research); animation-delay: var(--agent-delay, 4.8s); }
+  .agent-line:nth-child(5) .agent-dot::after { border-color: var(--agent-sales);    animation-delay: var(--agent-delay, 5.0s); }
+  .agent-line:nth-child(6) .agent-dot::after { border-color: var(--agent-ops);      animation-delay: var(--agent-delay, 5.2s); }
+
+  .agent-line:nth-child(1) .line-pulse { animation-delay: 0s; background: var(--agent-code); }
+  .agent-line:nth-child(2) .line-pulse { animation-delay: 0.15s; background: var(--agent-comms); }
+  .agent-line:nth-child(3) .line-pulse { animation-delay: 0.3s; background: var(--agent-docs); }
+  .agent-line:nth-child(4) .line-pulse { animation-delay: 0.45s; background: var(--agent-research); }
+  .agent-line:nth-child(5) .line-pulse { animation-delay: 0.6s; background: var(--agent-sales); }
+  .agent-line:nth-child(6) .line-pulse { animation-delay: 0.75s; background: var(--agent-ops); }
+
+  @keyframes agentGlow {
+    0%, 48% { opacity: 0; transform: scale(0.9); }
+    55% { opacity: 1; transform: scale(1.1); }
+    65% { opacity: 0; transform: scale(1.3); }
+    100% { opacity: 0; }
+  }
+
+  .agent-name {
+    font-size: 0.55rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .agent-line:nth-child(1) .agent-name { color: var(--agent-code); }
+  .agent-line:nth-child(2) .agent-name { color: var(--agent-comms); }
+  .agent-line:nth-child(3) .agent-name { color: var(--agent-docs); }
+  .agent-line:nth-child(4) .agent-name { color: var(--agent-research); }
+  .agent-line:nth-child(5) .agent-name { color: var(--agent-sales); }
+  .agent-line:nth-child(6) .agent-name { color: var(--agent-ops); }
+
+  /* ── Pillars bar ── */
+  .pillars {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    padding: 0 20px 20px;
+  }
+
+  .pillar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pillar-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    position: relative;
+  }
+
+  .pillar-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    opacity: 0.12;
+  }
+
+  .pillar.p-rhythm .pillar-icon::after { background: var(--rhythm); }
+  .pillar.p-intelligence .pillar-icon::after { background: var(--intelligence); }
+  .pillar.p-memory .pillar-icon::after { background: var(--memory); }
+
+  .pillar-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .pillar-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .pillar.p-rhythm .pillar-title { color: var(--rhythm); }
+  .pillar.p-intelligence .pillar-title { color: var(--intelligence); }
+  .pillar.p-memory .pillar-title { color: var(--memory); }
+
+  .pillar-desc {
+    font-size: 0.6rem;
+    color: var(--text-dim);
+  }
+
+  /* ── Schedule badge ── */
+  .schedule {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 16px 20px 40px;
+  }
+
+  .schedule-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .schedule-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rhythm);
+    animation: scheduleBlink 2s ease-in-out infinite;
+  }
+
+  @keyframes scheduleBlink {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* ── Rhythm controller ── */
+  .rhythm-ctrl {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0 20px 12px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .rhythm-track {
+    position: relative;
+    flex: 1;
+    height: 40px;
+    display: flex;
+    align-items: center;
+  }
+
+  .rhythm-track input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+  }
+
+  .rhythm-track input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 10px var(--pulse-color), 0 0 4px var(--accent);
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+  }
+
+  .rhythm-track input[type="range"]::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 18px var(--pulse-color), 0 0 8px var(--accent);
+  }
+
+  .rhythm-track input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 10px var(--pulse-color);
+    cursor: pointer;
+  }
+
+  .rhythm-ticks {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    padding: 0 7px;
+  }
+
+  .rhythm-tick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .rhythm-tick-mark {
+    width: 1px;
+    height: 8px;
+    background: var(--border);
+  }
+
+  .rhythm-tick-label {
+    font-size: 0.55rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.3s;
+  }
+
+  .rhythm-tick-label.active {
+    color: var(--accent);
+  }
+
+  .rhythm-label-left,
+  .rhythm-label-right {
+    font-size: 0.55rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .rhythm-label-left {
+    margin-right: 16px;
+    color: var(--accent);
+  }
+
+  .rhythm-label-right {
+    margin-left: 16px;
+  }
+
+  .rhythm-value {
+    text-align: center;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    padding-bottom: 8px;
+  }
+
+  .rhythm-value span {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ── Footer ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid var(--border);
+    width: 100%;
+    margin-top: auto;
+  }
+
+  footer p {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── ECG line across top ── */
+  .ecg-container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 600px;
+    height: 40px;
+    margin: 0 auto;
+    overflow: hidden;
+    opacity: 0.25;
+  }
+
+  .ecg-line {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: ecgDraw 4s linear infinite;
+  }
+
+  @keyframes ecgDraw {
+    0% { stroke-dashoffset: 600; }
+    100% { stroke-dashoffset: -600; }
+  }
+
+  /* ── Live mode ── */
+  .step.live-active .step-dot {
+    border-color: var(--accent);
+    box-shadow: 0 0 16px var(--pulse-color), 0 0 40px rgba(167, 139, 250, 0.1);
+  }
+
+  .step.live-active .step-label {
+    color: var(--accent);
+  }
+
+  .step.live-done .step-dot {
+    border-color: var(--rhythm);
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.3);
+  }
+
+  .agent-node.live-active .agent-dot {
+    border-color: var(--accent);
+    box-shadow: 0 0 12px var(--pulse-color);
+    transform: scale(1.15);
+  }
+
+  .agent-node.live-done .agent-dot {
+    border-color: var(--rhythm);
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.3);
+  }
+
+  .live-banner {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    background: rgba(23, 23, 23, 0.9);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .live-banner.connected {
+    display: flex;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ef4444;
+    animation: livePulse 1s ease-in-out infinite;
+  }
+
+  .live-banner.connected .live-dot {
+    background: var(--rhythm);
+  }
+
+  @keyframes livePulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .live-reasoning {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    max-width: 500px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: rgba(23, 23, 23, 0.9);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    display: none;
+    text-align: center;
+  }
+
+  .live-reasoning.visible {
+    display: block;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .canvas { height: 500px; }
+    .loop-ring { width: 300px; height: 300px; }
+    .orbit { width: 300px; height: 300px; }
+    .traveler { offset-path: circle(150px); }
+    .swarm-container { width: 500px; height: 500px; }
+    .agent-line { height: 120px !important; }
+    .pillars { gap: 24px; flex-wrap: wrap; }
+    header h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Live mode banner -->
+<div class="live-banner" id="live-banner">
+  <div class="live-dot"></div>
+  <span id="live-status">Connecting...</span>
+</div>
+<div class="live-reasoning" id="live-reasoning"></div>
+
+<!-- Pillar background glows -->
+<div class="pillars-bg">
+  <div class="pillar-glow rhythm"></div>
+  <div class="pillar-glow intelligence"></div>
+  <div class="pillar-glow memory-glow"></div>
+</div>
+
+<!-- Header -->
+<header>
+  <h1>Continuity <span>&mdash; Heartbeat</span></h1>
+  <p>The agent that never stops.</p>
+</header>
+
+<!-- ECG line -->
+<div class="ecg-container">
+  <svg viewBox="0 0 600 40" preserveAspectRatio="none" width="100%" height="40">
+    <path class="ecg-line" d="M0,20 L80,20 L90,20 L100,8 L110,32 L120,4 L130,36 L140,20 L160,20 L180,18 L200,22 L220,20 L300,20 L310,20 L320,8 L330,32 L340,4 L350,36 L360,20 L380,20 L400,18 L420,22 L440,20 L520,20 L530,20 L540,8 L550,32 L560,4 L570,36 L580,20 L600,20" />
+  </svg>
+</div>
+
+<!-- Main visualization -->
+<div class="canvas">
+  <!-- Heartbeat SVG background -->
+  <svg class="heartbeat-line" viewBox="0 0 900 100" preserveAspectRatio="none">
+    <path class="heartbeat-path" d="M0,50 L200,50 L250,50 L280,15 L310,85 L340,10 L370,90 L400,50 L500,50 L550,50 L580,15 L610,85 L640,10 L670,90 L700,50 L900,50" />
+  </svg>
+
+  <!-- Main loop ring -->
+  <div class="loop-ring"></div>
+
+  <!-- Traveling light -->
+  <div class="traveler"></div>
+
+  <!-- Orbit for step positions -->
+  <div class="orbit">
+    <!-- Step: Trigger -->
+    <div class="step step-trigger">
+      <div class="step-dot">&#9889;</div>
+      <span class="step-label">Trigger</span>
+    </div>
+
+    <!-- Step: Read State -->
+    <div class="step step-read">
+      <div class="step-dot">&#128196;</div>
+      <span class="step-label">Read State</span>
+    </div>
+
+    <!-- Step: Decide -->
+    <div class="step step-decide">
+      <div class="step-dot">&#129504;</div>
+      <span class="step-label">Decide</span>
+    </div>
+
+    <!-- Step: Swarm -->
+    <div class="step step-swarm">
+      <div class="step-dot">&#11042;</div>
+      <span class="step-label">Swarm</span>
+    </div>
+
+    <!-- Step: Update -->
+    <div class="step step-update">
+      <div class="step-dot">&#128190;</div>
+      <span class="step-label">Update State</span>
+    </div>
+
+    <!-- Step: Sleep -->
+    <div class="step step-sleep">
+      <div class="step-dot">&#128164;</div>
+      <span class="step-label">Sleep</span>
+    </div>
+  </div>
+
+  <!-- Core -->
+  <div class="core">
+    <div class="core-ring"></div>
+    <div class="core-ring"></div>
+    <div class="core-ring"></div>
+    <div class="core-icon">&#9670;</div>
+    <span class="core-label">Opus</span>
+  </div>
+
+  <!-- Swarm fan-out from bottom -->
+  <div class="swarm-container" style="top: auto; bottom: -60px; transform: translateX(-50%); left: 50%;">
+    <div class="agent-line">
+      <div class="line-pulse"></div>
+      <div class="agent-node">
+        <div class="agent-dot">&#60;/&#62;</div>
+        <span class="agent-name">Code</span>
+      </div>
+    </div>
+    <div class="agent-line">
+      <div class="line-pulse"></div>
+      <div class="agent-node">
+        <div class="agent-dot">&#9993;</div>
+        <span class="agent-name">Comms</span>
+      </div>
+    </div>
+    <div class="agent-line">
+      <div class="line-pulse"></div>
+      <div class="agent-node">
+        <div class="agent-dot">&#128209;</div>
+        <span class="agent-name">Docs</span>
+      </div>
+    </div>
+    <div class="agent-line">
+      <div class="line-pulse"></div>
+      <div class="agent-node">
+        <div class="agent-dot">&#128270;</div>
+        <span class="agent-name">Research</span>
+      </div>
+    </div>
+    <div class="agent-line">
+      <div class="line-pulse"></div>
+      <div class="agent-node">
+        <div class="agent-dot">&#128200;</div>
+        <span class="agent-name">Sales</span>
+      </div>
+    </div>
+    <div class="agent-line">
+      <div class="line-pulse"></div>
+      <div class="agent-node">
+        <div class="agent-dot">&#9881;</div>
+        <span class="agent-name">Ops</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pillars -->
+<div class="pillars">
+  <div class="pillar p-rhythm">
+    <div class="pillar-icon">&#9200;</div>
+    <div class="pillar-text">
+      <span class="pillar-title">Rhythm</span>
+      <span class="pillar-desc">Fixed cadence</span>
+    </div>
+  </div>
+  <div class="pillar p-intelligence">
+    <div class="pillar-icon">&#10024;</div>
+    <div class="pillar-text">
+      <span class="pillar-title">Intelligence</span>
+      <span class="pillar-desc">Adaptive reasoning</span>
+    </div>
+  </div>
+  <div class="pillar p-memory">
+    <div class="pillar-icon">&#128451;</div>
+    <div class="pillar-text">
+      <span class="pillar-title">Memory</span>
+      <span class="pillar-desc">Persistent state</span>
+    </div>
+  </div>
+</div>
+
+<!-- Rhythm controller -->
+<div class="rhythm-value">Cycle speed: <span id="rhythm-display">Realtime</span></div>
+<div class="rhythm-ctrl">
+  <span class="rhythm-label-left">Realtime</span>
+  <div class="rhythm-track">
+    <input type="range" id="rhythm-slider" min="0" max="3" step="1" value="0">
+    <div class="rhythm-ticks">
+      <div class="rhythm-tick"><div class="rhythm-tick-mark"></div></div>
+      <div class="rhythm-tick"><div class="rhythm-tick-mark"></div></div>
+      <div class="rhythm-tick"><div class="rhythm-tick-mark"></div></div>
+      <div class="rhythm-tick"><div class="rhythm-tick-mark"></div></div>
+    </div>
+  </div>
+  <span class="rhythm-label-right">1w</span>
+</div>
+
+<!-- Schedule -->
+<div class="schedule">
+  <div class="schedule-badge">
+    <div class="schedule-dot"></div>
+    <span id="schedule-text">Daily 6:50 AM IST &middot; Same rhythm, different work</span>
+  </div>
+</div>
+
+<script>
+(function() {
+  const slider = document.getElementById('rhythm-slider');
+  const display = document.getElementById('rhythm-display');
+  const scheduleText = document.getElementById('schedule-text');
+
+  // Rhythm presets: [label, animation multiplier, schedule text]
+  // Base cycle is 8s, so multiplier 0.25 = 2s heartbeat
+  const presets = [
+    ['Realtime',  0.25, 'Cycle every 2s \u00b7 Live heartbeat'],
+    ['1 Hour',    1,    'Cycle every 1h \u00b7 Monitoring mode'],
+    ['1 Day',     3,    'Daily 6:50 AM IST \u00b7 Standard cadence'],
+    ['1 Week',    8,    'Weekly cycle \u00b7 Strategic review'],
+  ];
+
+  // All animated elements and their base durations
+  const animationMap = [
+    { sel: '.loop-ring::after',     prop: 'ringRotate',     base: 8 },
+    { sel: '.traveler',             prop: 'travel',         base: 8 },
+    { sel: '.heartbeat-path',       prop: 'drawHeartbeat',  base: 4 },
+    { sel: '.ecg-line',             prop: 'ecgDraw',        base: 4 },
+    { sel: '.core-ring',            prop: 'coreBreathe',    base: 4 },
+    { sel: '.core-icon',            prop: 'coreHeartbeat',  base: 2 },
+    { sel: '.step-dot::before',     prop: 'stepPulse',      base: 8 },
+    { sel: '.line-pulse',           prop: 'linePulseUp',    base: 8 },
+    { sel: '.agent-dot::after',     prop: 'agentGlow',      base: 8 },
+    { sel: '.schedule-dot',         prop: 'scheduleBlink',  base: 2 },
+    { sel: '.pillar-glow',          prop: 'pillarDrift',    base: 20 },
+  ];
+
+  function setRhythm(index) {
+    const [label, multiplier, schedule] = presets[index];
+    display.textContent = label;
+    scheduleText.textContent = schedule;
+
+    // Update the CSS custom property for animation duration scaling
+    document.documentElement.style.setProperty('--rhythm-scale', multiplier);
+
+    // Apply to all animated elements via inline style
+    // Ring rotate
+    document.querySelectorAll('.loop-ring').forEach(el => {
+      const after = el;
+      after.style.animationDuration = (8 * multiplier) + 's';
+    });
+
+    // Traveler
+    document.querySelectorAll('.traveler').forEach(el => {
+      el.style.animationDuration = (8 * multiplier) + 's';
+    });
+
+    // Heartbeat paths
+    document.querySelectorAll('.heartbeat-path').forEach(el => {
+      el.style.animationDuration = (4 * multiplier) + 's';
+    });
+
+    // ECG
+    document.querySelectorAll('.ecg-line').forEach(el => {
+      el.style.animationDuration = (4 * multiplier) + 's';
+    });
+
+    // Core rings
+    document.querySelectorAll('.core-ring').forEach(el => {
+      el.style.animationDuration = (4 * multiplier) + 's';
+    });
+
+    // Core icon
+    document.querySelectorAll('.core-icon').forEach(el => {
+      el.style.animationDuration = (2 * multiplier) + 's';
+    });
+
+    // Line pulses
+    document.querySelectorAll('.line-pulse').forEach(el => {
+      el.style.animationDuration = (8 * multiplier) + 's';
+    });
+
+    // Schedule dot
+    document.querySelectorAll('.schedule-dot').forEach(el => {
+      el.style.animationDuration = (2 * multiplier) + 's';
+    });
+
+    // Pillar glows
+    document.querySelectorAll('.pillar-glow').forEach(el => {
+      el.style.animationDuration = (20 * multiplier) + 's';
+    });
+
+    // Step pulses — need to scale both duration and delays
+    const stepDelayBase = [0, 1.33, 2.66, 4, 5.33, 6.66];
+    const steps = document.querySelectorAll('.step .step-dot');
+    steps.forEach((dot, i) => {
+      dot.style.setProperty('--step-duration', (8 * multiplier) + 's');
+      dot.style.setProperty('--step-delay', (stepDelayBase[i] * multiplier) + 's');
+    });
+
+    // Agent glow delays
+    const agentDelayBase = [4.2, 4.4, 4.6, 4.8, 5.0, 5.2];
+    const agentDots = document.querySelectorAll('.agent-dot');
+    agentDots.forEach((dot, i) => {
+      dot.style.setProperty('--agent-duration', (8 * multiplier) + 's');
+      dot.style.setProperty('--agent-delay', (agentDelayBase[i] * multiplier) + 's');
+    });
+
+    // Highlight active tick label
+    document.querySelectorAll('.rhythm-label-left, .rhythm-label-right').forEach(el => {
+      el.style.color = '';
+    });
+    if (index === 0) {
+      document.querySelector('.rhythm-label-left').style.color = 'var(--accent)';
+      document.querySelector('.rhythm-label-right').style.color = 'var(--text-dim)';
+    } else if (index === 3) {
+      document.querySelector('.rhythm-label-left').style.color = 'var(--text-dim)';
+      document.querySelector('.rhythm-label-right').style.color = 'var(--accent)';
+    } else {
+      document.querySelector('.rhythm-label-left').style.color = 'var(--text-dim)';
+      document.querySelector('.rhythm-label-right').style.color = 'var(--text-dim)';
+    }
+  }
+
+  slider.addEventListener('input', function() {
+    setRhythm(parseInt(this.value));
+  });
+
+  // Initialize
+  setRhythm(0);
+})();
+</script>
+
+<script>
+(function() {
+  const banner = document.getElementById('live-banner');
+  const statusEl = document.getElementById('live-status');
+  const reasoningEl = document.getElementById('live-reasoning');
+
+  const stepMap = {
+    trigger: '.step-trigger',
+    read:    '.step-read',
+    decide:  '.step-decide',
+    swarm:   '.step-swarm',
+    update:  '.step-update',
+    sleep:   '.step-sleep',
+  };
+
+  const stepOrder = ['trigger', 'read', 'decide', 'swarm', 'update', 'sleep'];
+
+  const agentMap = {
+    code:     0,
+    comms:    1,
+    docs:     2,
+    research: 3,
+    sales:    4,
+    ops:      5,
+  };
+
+  function clearLive() {
+    document.querySelectorAll('.step').forEach(s => {
+      s.classList.remove('live-active', 'live-done');
+    });
+    document.querySelectorAll('.agent-node').forEach(n => {
+      n.classList.remove('live-active', 'live-done');
+    });
+    reasoningEl.classList.remove('visible');
+  }
+
+  function applyPulse(pulse) {
+    clearLive();
+
+    if (!pulse.step || pulse.step === 'sleep') {
+      if (pulse.cycle_id) {
+        statusEl.textContent = 'Cycle ' + pulse.cycle_id + ' complete';
+      }
+      return;
+    }
+
+    // Light up current step
+    const currentIdx = stepOrder.indexOf(pulse.step);
+    stepOrder.forEach((s, i) => {
+      const el = document.querySelector(stepMap[s]);
+      if (!el) return;
+      if (i < currentIdx) el.classList.add('live-done');
+      else if (i === currentIdx) el.classList.add('live-active');
+    });
+
+    statusEl.textContent = 'Live \u00b7 ' + pulse.step.toUpperCase();
+
+    // Light up agents
+    if (pulse.agents_active) {
+      pulse.agents_active.forEach(name => {
+        const idx = agentMap[name];
+        if (idx !== undefined) {
+          const nodes = document.querySelectorAll('.agent-node');
+          if (nodes[idx]) nodes[idx].classList.add('live-active');
+        }
+      });
+    }
+    if (pulse.agents_done) {
+      pulse.agents_done.forEach(name => {
+        const idx = agentMap[name];
+        if (idx !== undefined) {
+          const nodes = document.querySelectorAll('.agent-node');
+          if (nodes[idx]) nodes[idx].classList.add('live-done');
+        }
+      });
+    }
+
+    // Show reasoning
+    if (pulse.reasoning) {
+      reasoningEl.textContent = pulse.reasoning;
+      reasoningEl.classList.add('visible');
+    }
+  }
+
+  // Connect to SSE stream
+  function connect() {
+    const es = new EventSource('/stream');
+
+    es.onopen = () => {
+      banner.classList.add('connected');
+      statusEl.textContent = 'Live \u00b7 Watching';
+    };
+
+    es.onmessage = (e) => {
+      try {
+        const pulse = JSON.parse(e.data);
+        applyPulse(pulse);
+      } catch {}
+    };
+
+    es.onerror = () => {
+      banner.classList.remove('connected');
+      statusEl.textContent = 'Disconnected';
+      es.close();
+      setTimeout(connect, 3000);
+    };
+  }
+
+  // Only connect if served over HTTP (not file://)
+  if (location.protocol !== 'file:') {
+    connect();
+  }
+})();
+</script>
+
+<!-- Footer -->
+<footer>
+  <p>Mindweave Technologies Pvt Ltd &middot; v0.1.0</p>
+</footer>
+
+</body>
+</html>

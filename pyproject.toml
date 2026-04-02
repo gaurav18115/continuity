@@ -1,0 +1,56 @@
+[project]
+name = "continuity-agent"
+version = "0.1.0"
+description = "The agent that never stops. An autonomous, cloud-agnostic agent framework for persistent adaptive progress."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Gaurav", email = "gaurav@mindweave.tech" }
+]
+keywords = ["agent", "autonomous", "swarm", "continuity", "ai", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+
+dependencies = [
+    "anthropic>=0.40.0",
+    "pyyaml>=6.0",
+    "rich>=13.0",
+    "click>=8.1",
+    "aiohttp>=3.9",
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",
+]
+github = [
+    "PyGithub>=2.0",
+]
+telegram = [
+    "python-telegram-bot>=21.0",
+]
+
+[project.scripts]
+continuity = "continuity.cli:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

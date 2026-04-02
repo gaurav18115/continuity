@@ -1,0 +1,174 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .doc { max-width: 680px; padding: 2rem 0; }
+  .section { margin-bottom: 2rem; }
+  .label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 0.5rem; }
+  h1 { font-size: 28px; font-weight: 500; color: var(--color-text-primary); line-height: 1.2; margin-bottom: 0.5rem; }
+  .tagline { font-size: 15px; color: var(--color-text-secondary); line-height: 1.6; }
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1.5rem 0; }
+  .pillar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .pillar { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1rem; }
+  .pillar-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .pillar-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+  .pillar-badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; }
+  .badge-purple { background: #EEEDFE; color: #3C3489; }
+  .badge-teal { background: #E1F5EE; color: #085041; }
+  .badge-amber { background: #FAEEDA; color: #633806; }
+  .layer-row { display: flex; gap: 12px; margin-bottom: 10px; align-items: flex-start; }
+  .layer-num { width: 24px; height: 24px; border-radius: 50%; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--color-text-secondary); flex-shrink: 0; margin-top: 2px; }
+  .layer-content { flex: 1; }
+  .layer-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+  .layer-desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+  .use-case { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .uc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .uc-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .uc-tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .tag-active { background: var(--color-background-success); color: var(--color-text-success); }
+  .tag-next { background: var(--color-background-secondary); color: var(--color-text-tertiary); }
+  .uc-desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+  .flow-steps { display: flex; flex-direction: column; gap: 8px; }
+  .flow-step { display: flex; gap: 12px; align-items: flex-start; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-border-secondary); flex-shrink: 0; margin-top: 6px; }
+  .step-text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+  .step-text strong { font-weight: 500; color: var(--color-text-primary); }
+  .connector-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .connector-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 0.75rem 1rem; }
+  .conn-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; }
+  .conn-desc { font-size: 12px; color: var(--color-text-secondary); }
+  .footnote { font-size: 12px; color: var(--color-text-tertiary); border-top: 0.5px solid var(--color-border-tertiary); padding-top: 1rem; line-height: 1.6; }
+  .cta-btn { display: inline-block; font-size: 13px; padding: 8px 16px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); color: var(--color-text-primary); cursor: pointer; background: var(--color-background-primary); margin-top: 8px; }
+  .cta-btn:hover { background: var(--color-background-secondary); }
+</style>
+
+<div class="doc">
+  <div class="section">
+    <div class="label">Mindweave Technologies — Framework v0.1</div>
+    <h1>Continuity</h1>
+    <p class="tagline">An autonomous agent framework that maintains adaptive progress across business ventures — without daily intervention.</p>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="label">Core pillars</div>
+    <div class="pillar-grid">
+      <div class="pillar">
+        <div class="pillar-badge badge-purple">Rhythm</div>
+        <div class="pillar-title">Fixed cadence</div>
+        <div class="pillar-desc">Predictable daily, weekly, and monthly cycles. The agent always knows what to do next.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-badge badge-teal">Intelligence</div>
+        <div class="pillar-title">Adaptive reasoning</div>
+        <div class="pillar-desc">When context is missing, the agent generates options and picks the most logical path — it doesn't wait.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-badge badge-amber">Memory</div>
+        <div class="pillar-title">Persistent state</div>
+        <div class="pillar-desc">Everything learned is saved. The agent builds on progress each cycle, never starting fresh.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="label">Agent architecture</div>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="layer-num">1</div>
+        <div class="layer-content">
+          <div class="layer-title">Identity + business context</div>
+          <div class="layer-desc">A config file defines who the agent is, what the business does, current state, staff/contacts, budget, and goals. Swappable per venture.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="layer-num">2</div>
+        <div class="layer-content">
+          <div class="layer-title">Reasoning engine</div>
+          <div class="layer-desc">When the agent hits an unknown, it generates options: check tools, check files, ask the right human. It chooses the most appropriate path autonomously.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="layer-num">3</div>
+        <div class="layer-content">
+          <div class="layer-title">Connectors</div>
+          <div class="layer-desc">Modular integrations the agent calls on demand — WhatsApp, Shopify, spreadsheets. Each connector handles its own API details.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="layer-num">4</div>
+        <div class="layer-content">
+          <div class="layer-title">Persistent storage</div>
+          <div class="layer-desc">All state — contacts, conversations, task progress, roster, decisions — written to a database after every action.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="label">Connectors</div>
+    <div class="connector-row">
+      <div class="connector-card">
+        <div class="conn-title">WhatsApp Business API</div>
+        <div class="conn-desc">Inbound + outbound messaging. One account, multiple numbers per brand. Handles staff coordination and customer outreach.</div>
+      </div>
+      <div class="connector-card">
+        <div class="conn-title">Shopify (via MCP)</div>
+        <div class="conn-desc">Product catalog, inventory, and order data. Agent knows what's in stock before sending a message.</div>
+      </div>
+      <div class="connector-card">
+        <div class="conn-title">Image generation (Gemini)</div>
+        <div class="conn-desc">Creates product posters on demand. Agent generates and deploys marketing assets without a designer.</div>
+      </div>
+      <div class="connector-card">
+        <div class="conn-title">Database / spreadsheet</div>
+        <div class="conn-desc">Contact lists, rosters, P&amp;L, inventory. The persistent memory layer. Agent reads and writes on every cycle.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="label">Deployments</div>
+    <div class="use-case">
+      <div class="uc-header">
+        <div class="uc-title">Pahadi Source — outreach agent</div>
+        <div class="uc-tag tag-active">Deploying today</div>
+      </div>
+      <div class="uc-desc">Agent manages 200+ contacts: segments by product interest, initiates WhatsApp conversations, tracks engagement, generates product posters, closes warm leads, and reports weekly on conversions.</div>
+    </div>
+    <div class="use-case">
+      <div class="uc-header">
+        <div class="uc-title">Burger Singh Indirapuram — ops agent</div>
+        <div class="uc-tag tag-next">Next</div>
+      </div>
+      <div class="uc-desc">Agent handles daily staff coordination, attendance tracking, task assignment, maintenance follow-ups, indent ordering, inventory reconciliation, and weekly P&amp;L review — via WhatsApp with the manager and team.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="label">What makes it different</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="step-dot"></div><div class="step-text"><strong>Not a chatbot.</strong> It reasons about how to get information, not just what to do with it once it has it.</div></div>
+      <div class="flow-step"><div class="step-dot"></div><div class="step-text"><strong>Not a framework.</strong> It's a methodology with real operational outcomes — staff compliance, conversion rates, budget adherence.</div></div>
+      <div class="flow-step"><div class="step-dot"></div><div class="step-text"><strong>Portable.</strong> Swap the context file and it runs for any business — restaurant, e-commerce, B2B sales.</div></div>
+      <div class="flow-step"><div class="step-dot"></div><div class="step-text"><strong>WhatsApp-native.</strong> Meets businesses and customers where they already are — no new app to install.</div></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="footnote">
+    Continuity — Mindweave Technologies Pvt Ltd · v0.1 draft · March 2026
+    <br>
+    <button class="cta-btn" onclick="sendPrompt('Help me build the Pahadi Source outreach agent step by step')">Start building the Pahadi Source agent ↗</button>
+  </div>
+</div>
