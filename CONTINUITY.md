@@ -164,7 +164,17 @@
 
 ## Lessons
 
-*No lessons yet — will accumulate as cycles run.*
+- **Lesson:** CONTINUITY.md must stay a single file — splitting into 3 files kills the simplicity that makes it powerful
+- **Date:** 2026-04-02
+- **Context:** Initially planned GOAL.md + PLAN.md + CLAUDE.md split, user pushed back correctly
+- **Action:** Keep one state file. Supporting files (CLAUDE.md) are fine but state is always one file.
+
+- **Lesson:** DOTALL regex with \s* eats newlines across block boundaries — use line-based iteration instead
+- **Date:** 2026-04-02
+- **Context:** update_task_status failed because DOTALL regex matched Status line from wrong task block
+- **Action:** For multi-line markdown edits, iterate lines and track block context instead of cross-line regex
+
+
 
 ## History
 
