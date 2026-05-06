@@ -2,7 +2,8 @@
 Continuity State Manager — Reads and writes CONTINUITY.md
 
 The state file is the shared memory between human and agent.
-Human seeds it. Agent maintains it. Human overrides.
+Human seeds goals and constraints. Agent runs continuously — executing,
+updating state, learning, and self-pacing. Human overrides when needed.
 """
 
 import re
@@ -21,6 +22,36 @@ class SprintTask:
     status: str  # TODO | IN_PROGRESS | BLOCKED | DONE | SKIPPED
     success_criteria: str
     outcome: str = ""
+    # v0.3 fields — backwards-compatible (default empty for v0.2 files)
+    tracker: str = ""
+    last_verified: str = ""
+    next_check: str = ""
+
+
+@dataclass
+class WeekItem:
+    """Item in `## This Week` — max 3, hard cap."""
+    text: str
+    tracker: str = ""
+    since: str = ""
+
+
+@dataclass
+class Blocker:
+    item: str
+    since: str = ""
+    why: str = ""
+    unblock: str = ""
+    owner_of_unblock: str = ""
+
+
+@dataclass
+class RetroEntry:
+    week: str  # e.g. "2026-W18"
+    date: str
+    shipped: list[str] = field(default_factory=list)
+    slipped: list[str] = field(default_factory=list)
+    promote: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -80,6 +111,10 @@ class ContinuityState:
     lessons: list[Lesson] = field(default_factory=list)
     last_run: LastRun | None = None
     history: list[str] = field(default_factory=list)
+    # v0.3 sections
+    this_week: list[WeekItem] = field(default_factory=list)
+    blockers: list[Blocker] = field(default_factory=list)
+    retros: list[RetroEntry] = field(default_factory=list)
 
     # Backward compat: priorities derived from tasks
     @property
@@ -217,8 +252,84 @@ class StateManager:
                     status=block.get("Status", "TODO"),
                     success_criteria=block.get("Success Criteria", ""),
                     outcome=block.get("Outcome", ""),
+                    tracker=block.get("Tracker", ""),
+                    last_verified=block.get("Last Verified", ""),
+                    next_check=block.get("Next Check", ""),
                 )
             )
+
+        # Parse This Week (v0.3) — numbered list, max 3
+        this_week_section = self._parse_section(raw, "This Week")
+        if this_week_section:
+            for line in this_week_section.split("\n"):
+                m = re.match(r"^\s*\d+\.\s+(.+)$", line)
+                if not m:
+                    continue
+                text = m.group(1).strip()
+                if not text or text.startswith(">"):
+                    continue
+                # Extract tracker:foo and since:date if present
+                tracker = ""
+                since = ""
+                tracker_m = re.search(r"`tracker:([^`]+)`", text)
+                if tracker_m:
+                    tracker = tracker_m.group(1).strip()
+                since_m = re.search(r"`since:([^`]+)`", text)
+                if since_m:
+                    since = since_m.group(1).strip()
+                # Strip the backticked pieces from the visible text
+                clean = re.sub(r"\s*—?\s*`(?:tracker|since):[^`]+`", "", text).strip()
+                if clean and clean not in ("(empty — fill on first cycle)",):
+                    state.this_week.append(WeekItem(text=clean, tracker=tracker, since=since))
+
+        # Parse Blockers (v0.3)
+        blockers_section = self._parse_section(raw, "Blockers")
+        if blockers_section:
+            for block in self._parse_blocks(blockers_section, "Item"):
+                state.blockers.append(
+                    Blocker(
+                        item=block.get("Item", ""),
+                        since=block.get("Since", ""),
+                        why=block.get("Why", ""),
+                        unblock=block.get("Unblock", ""),
+                        owner_of_unblock=block.get("Owner of unblock", ""),
+                    )
+                )
+
+        # Parse Retro Log (v0.3) — `### YYYY-Www retro (date)` headings
+        retro_section = self._parse_section(raw, "Retro Log")
+        if retro_section and "*No retros yet" not in retro_section:
+            entries = re.split(r"^### ", retro_section, flags=re.MULTILINE)
+            for entry in entries:
+                if not entry.strip():
+                    continue
+                head_m = re.match(r"(\S+)\s+retro\s*\(([^)]+)\)", entry)
+                if not head_m:
+                    continue
+                week, date = head_m.group(1), head_m.group(2)
+                shipped, slipped, promote = [], [], []
+                current = None
+                for line in entry.split("\n"):
+                    if re.match(r"^\s*-\s+\*\*Shipped:\*\*", line):
+                        current = shipped
+                        rest = re.sub(r"^\s*-\s+\*\*Shipped:\*\*\s*", "", line).strip()
+                        if rest:
+                            current.append(rest)
+                    elif re.match(r"^\s*-\s+\*\*Slipped:\*\*", line):
+                        current = slipped
+                        rest = re.sub(r"^\s*-\s+\*\*Slipped:\*\*\s*", "", line).strip()
+                        if rest:
+                            current.append(rest)
+                    elif re.match(r"^\s*-\s+\*\*Promote:\*\*", line):
+                        current = promote
+                        rest = re.sub(r"^\s*-\s+\*\*Promote:\*\*\s*", "", line).strip()
+                        if rest:
+                            current.append(rest)
+                    elif current is not None and re.match(r"^\s+-\s+", line):
+                        current.append(re.sub(r"^\s+-\s+", "", line).strip())
+                state.retros.append(
+                    RetroEntry(week=week, date=date, shipped=shipped, slipped=slipped, promote=promote)
+                )
 
         # Parse Backlog
         backlog_section = self._parse_section(raw, "Backlog")
@@ -436,6 +547,298 @@ class StateManager:
 
         self.state_path.write_text("\n".join(lines), encoding="utf-8")
 
+    # ─── Write: v0.3 cadence helpers ─────────────────────────────────
+
+    def append_blocker(
+        self,
+        item: str,
+        why: str,
+        unblock: str = "",
+        owner_of_unblock: str = "agent",
+        since: str | None = None,
+    ) -> None:
+        """Append a blocker entry. Idempotent on (item, since)."""
+        raw = self.state_path.read_text(encoding="utf-8")
+        since = since or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+        # Idempotency: skip if same item already present
+        for b in self.read().blockers:
+            if b.item.strip() == item.strip():
+                return
+
+        entry = (
+            f"\n- **Item:** {item}\n"
+            f"- **Since:** {since}\n"
+            f"- **Why:** {why}\n"
+            f"- **Unblock:** {unblock}\n"
+            f"- **Owner of unblock:** {owner_of_unblock}\n"
+        )
+
+        marker = "## Blockers"
+        if marker in raw:
+            # Insert after the "## Blockers" line and any blockquote/intro lines
+            idx = raw.index(marker) + len(marker)
+            # Find first blank line after the heading (after any > intro)
+            tail = raw[idx:]
+            # Insert just before the next ## section, or at end of section
+            next_h = re.search(r"\n## ", tail)
+            insert_at = idx + (next_h.start() if next_h else len(tail))
+            raw = raw[:insert_at] + entry + raw[insert_at:]
+        else:
+            raw += f"\n{marker}\n\n> Items that have stalled.\n{entry}\n"
+
+        self.state_path.write_text(raw, encoding="utf-8")
+
+    def append_retro(
+        self,
+        week: str,
+        shipped: list[str],
+        slipped: list[str],
+        promote: list[str],
+        date: str | None = None,
+    ) -> None:
+        """Append a retro entry under ## Retro Log. Idempotent on (week)."""
+        raw = self.state_path.read_text(encoding="utf-8")
+        date = date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+        for r in self.read().retros:
+            if r.week == week:
+                return
+
+        def _bullets(items: list[str]) -> str:
+            if not items:
+                return "  - none\n"
+            return "".join(f"  - {x}\n" for x in items)
+
+        entry = (
+            f"\n### {week} retro ({date})\n"
+            f"- **Shipped:**\n{_bullets(shipped)}"
+            f"- **Slipped:**\n{_bullets(slipped)}"
+            f"- **Promote:**\n{_bullets(promote)}"
+        )
+
+        marker = "## Retro Log"
+        if marker in raw:
+            idx = raw.index(marker) + len(marker)
+            tail = raw[idx:]
+            next_h = re.search(r"\n## ", tail)
+            insert_at = idx + (next_h.start() if next_h else len(tail))
+            # Drop placeholder if present
+            block = raw[idx:insert_at]
+            if "*No retros yet.*" in block:
+                raw = raw[:idx] + block.replace("*No retros yet.*", "").rstrip() + entry + raw[insert_at:]
+            else:
+                raw = raw[:insert_at] + entry + raw[insert_at:]
+        else:
+            raw += f"\n{marker}\n{entry}\n"
+
+        self.state_path.write_text(raw, encoding="utf-8")
+
+    def migrate_to_v03(self) -> dict[str, bool]:
+        """Idempotently add v0.3 sections to a v0.2 CONTINUITY.md.
+
+        Returns a dict of {section_name: was_added}.
+        """
+        raw = self.state_path.read_text(encoding="utf-8")
+        added: dict[str, bool] = {}
+
+        sections = [
+            (
+                "## This Week",
+                "## This Week\n\n"
+                "> **Hard cap: 3 items.** What MUST move by Friday.\n"
+                "> Reviewed and rewritten every Monday.\n\n"
+                "1. (empty — fill on first cycle) — `tracker:none` — `since:YYYY-MM-DD`\n"
+                "2.\n"
+                "3.\n",
+                ["## Active Tasks", "## Backlog"],
+            ),
+            (
+                "## Blockers",
+                "## Blockers\n\n"
+                "> Items that have stalled. Each MUST name what would unblock it and who owns the unblock.\n\n"
+                "*No blockers — first cycle pending.*\n",
+                ["## Decisions Log", "## Decisions & Constraints", "## Lessons"],
+            ),
+            (
+                "## Decisions Log",
+                "## Decisions Log\n\n"
+                "> ADRs live as `docs/decisions/NNNN-slug.md`. This section is an index.\n\n"
+                "- (empty — first ADR pending)\n",
+                ["## Decisions & Constraints", "## Skills & Connectors", "## Lessons"],
+            ),
+            (
+                "## Retro Log",
+                "## Retro Log\n\n"
+                "> Friday cycle generates an entry.\n\n"
+                "*No retros yet.*\n",
+                ["## History"],
+            ),
+        ]
+
+        for marker, content, anchors in sections:
+            if marker in raw:
+                added[marker] = False
+                continue
+            inserted = False
+            for anchor in anchors:
+                if anchor in raw:
+                    idx = raw.index(anchor)
+                    raw = raw[:idx] + content + "\n" + raw[idx:]
+                    added[marker] = True
+                    inserted = True
+                    break
+            if not inserted:
+                # Append at end
+                raw = raw.rstrip() + "\n\n" + content + "\n"
+                added[marker] = True
+
+        # Add v0.3 task fields to existing tasks if missing
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        lines = raw.split("\n")
+        new_lines: list[str] = []
+        i = 0
+        in_active = False
+        while i < len(lines):
+            line = lines[i]
+            if re.match(r"^## Active Tasks\b", line):
+                in_active = True
+            elif re.match(r"^## ", line):
+                in_active = False
+
+            new_lines.append(line)
+
+            if in_active and re.match(r"^- \*\*Status:\*\*", line):
+                # Collect block until next task or section
+                j = i + 1
+                block_lines = []
+                while j < len(lines):
+                    nxt = lines[j]
+                    if re.match(r"^- \*\*Task:\*\*", nxt) or re.match(r"^## ", nxt):
+                        break
+                    block_lines.append(nxt)
+                    j += 1
+                block_text = "\n".join(block_lines)
+                injected = False
+                if "**Tracker:**" not in block_text:
+                    new_lines.append("- **Tracker:** none")
+                    injected = True
+                if "**Last Verified:**" not in block_text:
+                    new_lines.append(f"- **Last Verified:** {today}")
+                    injected = True
+                if "**Next Check:**" not in block_text:
+                    new_lines.append(f"- **Next Check:** {today}")
+                    injected = True
+                if injected:
+                    added["task-fields"] = True
+            i += 1
+
+        raw = "\n".join(new_lines)
+        self.state_path.write_text(raw, encoding="utf-8")
+        return added
+
+    def staleness_check(self, threshold_days: int = 14) -> list[SprintTask]:
+        """Return tasks whose Last Verified is older than threshold_days."""
+        from datetime import date, timedelta
+
+        state = self.read()
+        today = date.today()
+        stale: list[SprintTask] = []
+        for t in state.tasks:
+            if t.status in ("DONE", "SKIPPED"):
+                continue
+            if not t.last_verified:
+                continue
+            try:
+                lv = datetime.strptime(t.last_verified, "%Y-%m-%d").date()
+            except ValueError:
+                continue
+            if (today - lv) > timedelta(days=threshold_days):
+                stale.append(t)
+        return stale
+
+    def quarterly_prune(self, max_lines: int = 200, age_days: int = 90) -> dict:
+        """Move >age_days history entries to archive/CONTINUITY-YYYY-QN.md.
+
+        Enforces a soft cap of max_lines on the live file. Returns a summary dict.
+        """
+        from datetime import date, timedelta
+
+        raw = self.state_path.read_text(encoding="utf-8")
+        today = date.today()
+        cutoff = today - timedelta(days=age_days)
+        quarter = (today.month - 1) // 3 + 1
+        archive_dir = self.state_path.parent / "archive"
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        archive_path = archive_dir / f"CONTINUITY-{today.year}-Q{quarter}.md"
+
+        moved: list[str] = []
+        # Match `### YYYY-MM-DD` history entries
+        history_marker = "## History"
+        if history_marker in raw:
+            head, _, tail = raw.partition(history_marker)
+            # tail starts with newline + body
+            entries = re.split(r"(?=^### \d{4}-\d{2}-\d{2})", tail, flags=re.MULTILINE)
+            kept = []
+            for entry in entries:
+                m = re.match(r"### (\d{4}-\d{2}-\d{2})", entry)
+                if m:
+                    try:
+                        d = datetime.strptime(m.group(1), "%Y-%m-%d").date()
+                        if d < cutoff:
+                            moved.append(entry.strip())
+                            continue
+                    except ValueError:
+                        pass
+                kept.append(entry)
+            new_tail = "".join(kept)
+            raw = head + history_marker + new_tail
+
+        if moved:
+            existing = archive_path.read_text(encoding="utf-8") if archive_path.exists() else f"# Archive {today.year} Q{quarter}\n\n"
+            archive_path.write_text(existing + "\n" + "\n\n".join(moved) + "\n", encoding="utf-8")
+
+        self.state_path.write_text(raw, encoding="utf-8")
+
+        line_count = raw.count("\n") + 1
+        return {
+            "moved": len(moved),
+            "archive": str(archive_path) if moved else "",
+            "lines": line_count,
+            "over_cap": line_count > max_lines,
+        }
+
+    def bump_last_verified(self, task_description: str, date_str: str | None = None) -> None:
+        """Update `Last Verified` for a task. Inserts the field if missing."""
+        raw = self.state_path.read_text(encoding="utf-8")
+        date_str = date_str or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        lines = raw.split("\n")
+        in_target = False
+        for i, line in enumerate(lines):
+            if re.match(r"^- \*\*Task:\*\*", line):
+                in_target = task_description in line
+                continue
+            if not in_target:
+                continue
+            if re.match(r"^## ", line):
+                break
+            if re.match(r"^- \*\*Last Verified:\*\*", line):
+                lines[i] = f"- **Last Verified:** {date_str}"
+                in_target = False
+                break
+        else:
+            # Field not found — re-scan to inject after Status
+            in_target = False
+            for i, line in enumerate(lines):
+                if re.match(r"^- \*\*Task:\*\*", line):
+                    in_target = task_description in line
+                    continue
+                if in_target and re.match(r"^- \*\*Status:\*\*", line):
+                    lines.insert(i + 1, f"- **Last Verified:** {date_str}")
+                    break
+
+        self.state_path.write_text("\n".join(lines), encoding="utf-8")
+
     # ─── Queries ─────────────────────────────────────────────────────
 
     def get_top_priorities(self, n: int = 3) -> list[Priority]:
@@ -456,6 +859,15 @@ class StateManager:
         # Format ventures
         ventures_text = "\n".join(f"- {v}" for v in state.ventures) or "- None"
 
+        # Format This Week (v0.3) — priority over Active Tasks
+        this_week_text = ""
+        if state.this_week:
+            this_week_text = "## THIS WEEK (priority — pick from here first):\n"
+            for i, w in enumerate(state.this_week, 1):
+                tracker = f" [{w.tracker}]" if w.tracker else ""
+                this_week_text += f"{i}. {w.text}{tracker}\n"
+            this_week_text += "\n"
+
         # Format active tasks with status
         tasks_text = ""
         for t in state.tasks:
@@ -464,6 +876,8 @@ class StateManager:
                 f"  Venture: {t.venture} | Owner: {t.owner} | Deadline: {t.deadline}\n"
                 f"  Success Criteria: {t.success_criteria}\n"
             )
+            if t.tracker:
+                tasks_text += f"  Tracker: {t.tracker} | Last Verified: {t.last_verified or '—'} | Next Check: {t.next_check or '—'}\n"
             if t.outcome:
                 tasks_text += f"  Outcome: {t.outcome}\n"
         tasks_text = tasks_text or "- No active tasks"
@@ -501,8 +915,9 @@ class StateManager:
                     f"  Action: {l.action}\n"
                 )
 
-        return f"""You are the Continuity Agent — an autonomous business operations engine.
+        return f"""You are the Continuity Agent — an autonomous business operations engine that runs continuously.
 You work for {state.operator} at {state.organization}.
+You are not session-based. You execute, learn, sleep, and auto-resume. The human sets goals and approves plans — you handle execution autonomously.
 
 Current time: {datetime.now(timezone.utc).isoformat()}
 
@@ -512,7 +927,7 @@ MISSION:
 VENTURES:
 {ventures_text}
 
-ACTIVE TASKS:
+{this_week_text}ACTIVE TASKS:
 {tasks_text}
 
 BACKLOG:
@@ -536,11 +951,13 @@ Based on this state:
 4. Apply lessons learned — if a lesson says X doesn't work, don't attempt X
 5. If a task requires human judgment, flag it — don't execute
 6. If you identify a new lesson from this cycle, include it in new_lessons
+7. Determine sleep_minutes — how long to wait before the next cycle based on task urgency, deadlines, and blockers
 
 Output format:
 {{
   "cycle_id": "YYYY-MM-DD-HHMM",
   "reasoning": "Brief explanation referencing lessons and task priorities",
+  "sleep_minutes": 30,
   "tasks": [
     {{
       "id": "task-001",

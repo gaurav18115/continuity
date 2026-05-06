@@ -1,14 +1,14 @@
 """
 Continuity Runtime — The engine that reads state, decides, executes, and loops.
 
-This is the heartbeat. The schedule is fixed. The work is always different.
+This is the heartbeat. The agent never stops. It decides its own cadence. The work is always different.
 """
 
 import asyncio
 import json
 import logging
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import yaml
@@ -147,6 +147,64 @@ class Runtime:
             raise FileNotFoundError(f"Config not found: {config_path}")
         with open(config_path, encoding="utf-8") as f:
             return yaml.safe_load(f)
+
+    def _cadence_checks(self, today: date, results, plan, new_lesson_strs: list[str]) -> dict:
+        """Run weekday-/quarter-based maintenance after UPDATE.
+
+        - Monday: staleness sweep — flag tasks with Last Verified >14 days into ## Blockers.
+        - Friday: append a Retro Log entry derived from this cycle's outcomes.
+        - First cycle of Jan/Apr/Jul/Oct (day-of-month ≤7, only once per quarter): quarterly prune.
+
+        Returns a summary dict for logging.
+        """
+        from continuity.agents import AgentStatus
+
+        summary: dict = {"staleness": [], "retro": None, "prune": None}
+        weekday = today.weekday()  # Mon=0, Fri=4
+
+        # Monday: staleness sweep
+        if weekday == 0:
+            stale = self.state_manager.staleness_check(threshold_days=14)
+            for t in stale:
+                self.state_manager.append_blocker(
+                    item=t.task,
+                    why=f"Stale — Last Verified {t.last_verified} (>14 days)",
+                    unblock="Re-verify task or close it",
+                    owner_of_unblock="agent",
+                )
+                summary["staleness"].append(t.task)
+
+        # Friday: retro append
+        if weekday == 4:
+            iso = today.isocalendar()
+            week_label = f"{iso[0]}-W{iso[1]:02d}"
+            shipped = [
+                f"{r.agent_type}: {(r.output or '')[:80]}"
+                for r in results
+                if r.status == AgentStatus.COMPLETED
+            ]
+            slipped = [b.description for b in plan.blocked] + [
+                f"{r.agent_type}: {(r.error or '')[:80]}"
+                for r in results
+                if r.status == AgentStatus.FAILED
+            ]
+            promote = new_lesson_strs[:5]
+            self.state_manager.append_retro(
+                week=week_label,
+                shipped=shipped or ["nothing notable"],
+                slipped=slipped,
+                promote=promote,
+            )
+            summary["retro"] = week_label
+
+        # First-week-of-quarter prune (Jan/Apr/Jul/Oct, day <=7, idempotent via archive existence)
+        if today.month in (1, 4, 7, 10) and today.day <= 7:
+            quarter = (today.month - 1) // 3 + 1
+            archive_path = Path(self.state_manager.state_path).parent / "archive" / f"CONTINUITY-{today.year}-Q{quarter}.md"
+            if not archive_path.exists():
+                summary["prune"] = self.state_manager.quarterly_prune()
+
+        return summary
 
     def _pulse(self, step: str, cycle_id: str = "", **extra):
         """Write a pulse — the nervous system of Continuity."""
@@ -533,7 +591,7 @@ class Runtime:
                 notes=notes or ["Cycle completed normally"],
             )
 
-            # 2. Update task statuses
+            # 2. Update task statuses + bump Last Verified
             for r in results:
                 task_obj = next((t for t in plan.tasks if t.id == r.task_id), None)
                 if task_obj and task_obj.task_ref:
@@ -545,6 +603,11 @@ class Runtime:
                         self.state_manager.update_task_status(
                             task_obj.task_ref, "BLOCKED", outcome=f"Failed: {r.error[:150]}"
                         )
+                    # v0.3: bump Last Verified on every touch
+                    try:
+                        self.state_manager.bump_last_verified(task_obj.task_ref)
+                    except Exception:
+                        pass
 
             # 3. Append new lessons
             for nl in plan.new_lessons:
@@ -580,16 +643,45 @@ class Runtime:
             stage_status["UPDATE"] = "error"
             console.print(f"  [red bold]ERROR updating state:[/red bold] {e}")
 
+        # ─── Cadence checks (Mon staleness, Fri retro, quarterly prune) ──
+        try:
+            cadence = self._cadence_checks(
+                today=date.today(),
+                results=results if plan.tasks else [],
+                plan=plan,
+                new_lesson_strs=new_lesson_strs,
+            )
+            if cadence["staleness"]:
+                console.print(f"  [yellow]🟡 Staleness sweep: {len(cadence['staleness'])} task(s) flagged into Blockers[/yellow]")
+            if cadence["retro"]:
+                console.print(f"  [bright_cyan]📝 Retro appended for {cadence['retro']}[/bright_cyan]")
+            if cadence["prune"]:
+                p = cadence["prune"]
+                console.print(f"  [bright_blue]🗄  Quarterly prune: moved {p['moved']} entr(ies); state file {p['lines']} lines[/bright_blue]")
+        except Exception as e:
+            console.print(f"  [yellow]⚠ cadence checks skipped: {e}[/yellow]")
+
         step_times["UPDATE"] = time.time() - update_start
         stage_status["UPDATE"] = "done"
         console.print()
 
         # ═══════════════════════════════════════════════════════════════════
-        # STAGE 6: SLEEP (final)
+        # STAGE 6: SLEEP (self-paced)
         # ═══════════════════════════════════════════════════════════════════
         stage_status["SLEEP"] = "done"
         console.print(_flowchart("SLEEP", stage_status))
         self._pulse("sleep", cycle_id, agents_done=agents_done)
+
+        sleep_text = Text()
+        sleep_text.append("  Next cycle in  ", style="dim")
+        sleep_text.append(f"{plan.sleep_minutes} minutes", style="bold bright_cyan")
+        sleep_text.append("\n  Determined by  ", style="dim")
+        sleep_text.append("agent (based on task urgency and deadlines)", style="white")
+        console.print(_detail_panel(
+            "😴 [bold]SLEEP — Self-Paced[/bold]",
+            sleep_text,
+            border="dim",
+        ))
 
         # ─── FINAL SUMMARY ───────────────────────────────────────────────
         completed = sum(1 for r in results if r.status == AgentStatus.COMPLETED)

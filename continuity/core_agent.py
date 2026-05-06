@@ -50,6 +50,7 @@ class ExecutionPlan:
     flags: list[str]
     raw_response: str
     new_lessons: list[NewLesson] = field(default_factory=list)
+    sleep_minutes: int = 30  # agent-determined cadence for next cycle
 
 
 class CoreAgent:
@@ -147,4 +148,5 @@ class CoreAgent:
             flags=plan_data.get("flags", []),
             raw_response=raw_text,
             new_lessons=new_lessons,
+            sleep_minutes=plan_data.get("sleep_minutes", 30),
         )
