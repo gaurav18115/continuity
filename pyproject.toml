@@ -1,18 +1,17 @@
 [project]
 name = "continuity-agent"
-version = "0.1.0"
+version = "0.3.0"
 description = "The agent that never stops. An autonomous, cloud-agnostic agent framework for persistent adaptive progress."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.11"
 authors = [
     { name = "Gaurav", email = "gaurav@mindweave.tech" }
 ]
 keywords = ["agent", "autonomous", "swarm", "continuity", "ai", "llm"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Software Development :: Libraries :: Application Frameworks",
@@ -32,6 +31,8 @@ dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.23",
     "ruff>=0.4",
+    "build>=1.2",
+    "twine>=5.0",
 ]
 github = [
     "PyGithub>=2.0",
@@ -40,12 +41,23 @@ telegram = [
     "python-telegram-bot>=21.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/mindweave-tech/continuity"
+Issues = "https://github.com/mindweave-tech/continuity/issues"
+
 [project.scripts]
 continuity = "continuity.cli:main"
 
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["continuity*"]
+exclude = ["history*", "tests*", "docs*"]
+
+[tool.setuptools.package-data]
+continuity = ["templates/*.md"]
 
 [tool.ruff]
 line-length = 100
