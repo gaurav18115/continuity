@@ -36,7 +36,7 @@ The schedule is fixed. The work is always different.
 
 ```bash
 # Clone
-git clone https://github.com/mindweave-tech/continuity.git
+git clone https://github.com/gaurav18115/continuity.git
 cd continuity
 
 # Install

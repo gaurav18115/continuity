@@ -42,8 +42,8 @@ telegram = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/mindweave-tech/continuity"
-Issues = "https://github.com/mindweave-tech/continuity/issues"
+Homepage = "https://github.com/gaurav18115/continuity"
+Issues = "https://github.com/gaurav18115/continuity/issues"
 
 [project.scripts]
 continuity = "continuity.cli:main"

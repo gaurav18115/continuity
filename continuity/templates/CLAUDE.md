@@ -38,6 +38,6 @@ The `continuity` runtime handles cadence checks automatically when you run `cont
 
 ## Resources
 
-- Continuity framework: https://github.com/mindweave-tech/continuity
+- Continuity framework: https://github.com/gaurav18115/continuity
 - Run a cycle: `continuity run`
 - Show state: `continuity status`
