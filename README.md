@@ -1,12 +1,24 @@
 # Continuity
 
-> **The agent that never stops.**
+> **The agent that never stops — and self-corrects.**
 
-An autonomous agent framework built on one idea: a single markdown file is all you need for persistent, accountable, self-learning AI operations.
+A self-correcting autonomous agent framework built on one idea: a single markdown file is all you need for persistent, accountable, self-learning AI operations.
 
-Drop `CONTINUITY.md` into any project. The agent reads it, does the work, updates the file, learns from mistakes, and picks up where it left off next time.
+Drop `CONTINUITY.md` into any project. The agent reads it, does the work, updates the file, learns from mistakes, decides when to wake up next, and auto-resumes. The system also catches its own drift: a Monday staleness sweep, a Friday retro, and a quarterly prune keep the state file honest and bounded.
 
 Created by **Gaurav** — [Mindweave Technologies](https://mindweave.tech)
+
+## What's new in 0.3
+
+v0.3 adds **system maturity** so the agent doesn't just execute — it stays honest over time. See [`docs/SYSTEM_MATURITY.md`](docs/SYSTEM_MATURITY.md) for the rationale.
+
+- **`## This Week`** — hard cap of 3 items, rewritten every Monday. The agent picks from here first.
+- **`## Blockers`** — explicit "what would unblock this and who owns the unblock". Stale tasks (Last Verified >14 days) auto-flag here.
+- **`## Decisions Log`** — index of ADRs in `docs/decisions/` so architectural choices stop drifting.
+- **`## Retro Log`** — Friday cycle appends shipped/slipped/promote answers automatically.
+- **Per-task `Tracker`, `Last Verified`, `Next Check`** — every task ties to a real ticket and gets re-verified on a schedule.
+- **Quarterly prune** — first cycle of Jan/Apr/Jul/Oct moves >90-day history to `archive/CONTINUITY-YYYY-QN.md` and enforces a ≤200-line cap.
+- **`continuity migrate --to 0.3`** — idempotent migration for v0.2 files.
 
 ---
 
@@ -31,43 +43,33 @@ CLAUDE.md (instructions)     CONTINUITY.md (state)
 
 2. **CLAUDE.md** — Operating instructions. Tells Claude Code to read CONTINUITY.md first, execute tasks autonomously, never prompt for input, and update state after every action.
 
-3. **Claude Code** — The execution engine. Reads both files, picks the highest-priority task, does the work, marks it done, learns, moves to the next one.
+3. **Claude Code** — The execution engine. Reads both files, picks the highest-priority task, does the work, marks it done, learns, moves to the next one. After completing all actionable tasks, the agent determines its own sleep duration based on task urgency and deadlines, then auto-resumes.
 
-The schedule is fixed. The work is always different.
+The agent never stops. It decides its own cadence. The work is always different.
 
 ## Quick Start
 
-### Option 1: Bootstrap a new project
-
 ```bash
-# Copy the framework template into any project
-cp continuity-framework.md /path/to/your/project/CONTINUITY.md
+pip install continuity-agent
 
-# Add the protocol to your CLAUDE.md (or create one)
-# Just add: "On every session, read CONTINUITY.md first."
+# Bootstrap a new project (writes CONTINUITY.md + optional CLAUDE.md)
+continuity init my-project --with-claude-md
+cd my-project
 
-# Run Claude Code — it will explore the project, fill in real state, and start working
-cd /path/to/your/project && claude
-```
-
-### Option 2: Use the Python runtime
-
-```bash
-# Clone
-git clone https://github.com/mindweave-tech/continuity.git
-cd continuity
-
-# Install
-pip install -e .
-
-# Configure
+# Configure (only required if you use the Python runtime — Claude Code itself is fine without this)
 export ANTHROPIC_API_KEY=sk-ant-...
 
-# Edit CONTINUITY.md with your business context
-
-# Run one cycle
+# Edit CONTINUITY.md with your project context
+# Then run one cycle
 continuity run
 ```
+
+### Migrating from v0.2
+
+```bash
+continuity migrate --to 0.3 --file ./CONTINUITY.md
+```
+Idempotent — adds `## This Week`, `## Blockers`, `## Decisions Log`, `## Retro Log`, and the new task fields without overwriting your existing content. A backup lands in `history/`.
 
 ## CONTINUITY.md Format
 
@@ -79,6 +81,9 @@ Every task is a block of key-value pairs:
 - **Owner:** agent
 - **Deadline:** 2026-04-04
 - **Status:** IN_PROGRESS
+- **Tracker:** GH#42
+- **Last Verified:** 2026-04-03
+- **Next Check:** 2026-04-10
 - **Success Criteria:** 10 personalized emails drafted and reviewed
 - **Outcome:**
 ```
@@ -130,7 +135,9 @@ Health indicators:
 
 | Command | Description |
 |---------|-------------|
-| `continuity run` | Execute one cycle |
+| `continuity init [path]` | Bootstrap a project (`--with-claude-md`, `--force`) |
+| `continuity migrate --to 0.3` | Idempotently upgrade a v0.2 CONTINUITY.md |
+| `continuity run` | Execute one cycle (cadence checks fire on Mon/Fri/quarter automatically) |
 | `continuity status` | Show current state summary |
 | `continuity tasks` | Show active tasks with status |
 | `continuity lessons` | Show accumulated lessons |
@@ -159,7 +166,11 @@ continuity/
 
 ## Key Concepts
 
+**Continuously Running** — The agent never stops. It completes a cycle, decides how long to sleep based on task urgency, and auto-resumes. The human sets goals and approves plans — the agent handles execution autonomously.
+
 **One File** — CONTINUITY.md is the entire state. Human seeds it. Agent maintains it. Human overrides. No database, no external service, no vendor lock-in.
+
+**Self-Pacing** — The agent decides its own cadence. Urgent deadlines = short sleep. All tasks blocked = longer sleep. No fixed cron. The agent adapts.
 
 **Action-Driven** — Every entry is a concrete task with measurable success criteria and an outcome. No vague priorities.
 
@@ -175,5 +186,5 @@ MIT — Fork it. Run it. Build on it.
 
 ---
 
-*Continuity v0.2.0 — Created by Gaurav, Mindweave Technologies*
-*The agent that never stops.*
+*Continuity v0.3.0 — Created by Gaurav, Mindweave Technologies*
+*The agent that never stops — and self-corrects.*
