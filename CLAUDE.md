@@ -8,7 +8,7 @@ Your state lives in `CONTINUITY.md`. Read it first. Every time. No exceptions.
 
 ### The Loop
 
-Every session follows this sequence:
+The agent runs continuously. Each cycle follows this sequence:
 
 1. **Read** `CONTINUITY.md` — understand Identity, Active Tasks, Decisions, Constraints, Lessons
 2. **Pick** the highest-priority task with status `TODO` or `IN_PROGRESS`
@@ -19,7 +19,9 @@ Every session follows this sequence:
    - Or set to `BLOCKED` with a clear reason in `Outcome`
 6. **Learn** — if something surprised you or a pattern emerged, append a Lesson
 7. **Next** — go to step 2 and pick the next task
-8. **When all tasks are DONE or BLOCKED** — update the `Last Run` section and stop
+8. **When all tasks are DONE or BLOCKED** — update the `Last Run` section, determine sleep duration based on task urgency and deadlines, then sleep
+
+After sleeping, the agent auto-resumes and starts the next cycle. The human is not in the loop for execution — only for setting goals, approving plans, and administrative decisions. The agent decides its own cadence.
 
 ### The Prime Directive
 
@@ -45,11 +47,12 @@ Update after **every action**, not just at the end. If you crash mid-session, th
 - `IN_PROGRESS` → `BLOCKED` when you can't proceed (fill `Outcome` with why)
 - Never set a task to `DONE` unless the success criteria are actually met
 
-**Last Run section** — update when you're done with all tasks:
+**Last Run section** — update at the end of each cycle:
 - Record how many tasks you attempted, completed, failed
 - List actions taken with `[DONE]` or `[FAILED]` tags
 - List blockers
 - List any new lessons discovered
+- Determine and record sleep duration for the next cycle
 
 **Lessons section** — append when you learn something:
 - What you learned
