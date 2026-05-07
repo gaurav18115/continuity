@@ -208,14 +208,19 @@ class OpsAgent(MicroAgent):
             )
 
 
-# Agent registry
+# Agent registry. Aliases map to the closest existing executor so the
+# core agent's planning vocabulary doesn't crash the swarm dispatcher.
 AGENT_REGISTRY: dict[str, type[MicroAgent]] = {
     "code": CodeAgent,
     "comms": CommsAgent,
+    "campaign": CommsAgent,   # marketing/outbound — same shape as comms
+    "marketing": CommsAgent,
     "docs": DocsAgent,
+    "content": DocsAgent,
     "research": ResearchAgent,
     "sales": SalesAgent,
     "ops": OpsAgent,
+    "design": CodeAgent,      # UI work routes through code agent
 }
 
 
