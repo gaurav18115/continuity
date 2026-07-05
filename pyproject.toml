@@ -1,6 +1,6 @@
 [project]
 name = "continuity-agent"
-version = "0.3.0"
+version = "0.3.1"
 description = "The agent that never stops. An autonomous, cloud-agnostic agent framework for persistent adaptive progress."
 readme = "README.md"
 license = "MIT"

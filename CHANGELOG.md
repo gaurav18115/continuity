@@ -2,6 +2,13 @@
 
 All notable changes to Continuity follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] — 2026-07-05
+
+### Fixed
+
+- **CLI entry point:** `main()` function now correctly calls `cli()` without positional arguments, allowing Click to handle sys.argv parsing. Fixes command invocation via setuptools entry point.
+- **PyPI publish workflow:** Added `id-token: write` permission and migrated from API token authentication to OIDC trusted publishing for enhanced security. PyPI project must be configured with GitHub as a trusted publisher.
+
 ## [0.3.0] — 2026-05-07
 
 ### Added — system maturity
