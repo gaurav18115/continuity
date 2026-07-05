@@ -148,19 +148,6 @@ def test_parse_blocks():
         assert blocks[1]["Owner"] == "human"
 
 
-def test_priorities_backward_compat():
-    """Test that priorities property returns active tasks."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        sm = _make_state(tmpdir)
-        state = sm.read()
-
-        # priorities should only include TODO, IN_PROGRESS, BLOCKED
-        priorities = state.priorities
-        assert len(priorities) == 2  # excludes DONE task
-        assert priorities[0].description == "Build the dashboard"
-        assert priorities[1].description == "Review daily sales"
-
-
 def test_update_cycle():
     """Test updating Last Run and History with new structured format."""
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -235,17 +222,6 @@ def test_backup():
 
         assert backup_path.exists()
         assert backup_path.read_text() == SAMPLE_MD
-
-
-def test_get_top_priorities():
-    """Test getting top N active tasks as priorities."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        sm = _make_state(tmpdir)
-        top = sm.get_top_priorities(n=1)
-
-        assert len(top) == 1
-        assert top[0].rank == 1
-        assert top[0].description == "Build the dashboard"
 
 
 def test_get_context_prompt_includes_lessons():

@@ -148,17 +148,18 @@ def tasks(ctx):
         sys.exit(1)
 
 
-# Keep 'priorities' as alias for backward compat
+# Alias for backward compat
 @cli.command()
 @click.option("-n", "--count", default=5, help="Number of tasks to show")
 @click.pass_context
 def priorities(ctx, count):
-    """Show top priorities (alias for tasks)."""
+    """Show top priorities (alias for active tasks)."""
     from continuity.state import StateManager
 
     try:
         sm = StateManager()
-        top = sm.get_top_priorities(n=count)
+        state = sm.read()
+        active = [t for t in state.tasks if t.status in ("TODO", "IN_PROGRESS")][:count]
 
         table = Table(title=f"Top {count} Priorities")
         table.add_column("#", style="bold")
@@ -166,8 +167,8 @@ def priorities(ctx, count):
         table.add_column("Venture", style="cyan")
         table.add_column("Deadline", style="yellow")
 
-        for p in top:
-            table.add_row(str(p.rank), p.description, p.venture, p.deadline)
+        for i, t in enumerate(active, 1):
+            table.add_row(str(i), t.task[:80], t.venture, t.deadline)
 
         console.print(table)
     except Exception as e:

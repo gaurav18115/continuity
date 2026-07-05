@@ -71,16 +71,6 @@ class Lesson:
     action: str
 
 
-# Keep Priority for backward compat with CLI
-@dataclass
-class Priority:
-    rank: int
-    description: str
-    venture: str
-    focus_pct: str
-    deadline: str
-
-
 @dataclass
 class LastRun:
     timestamp: str
@@ -115,21 +105,6 @@ class ContinuityState:
     this_week: list[WeekItem] = field(default_factory=list)
     blockers: list[Blocker] = field(default_factory=list)
     retros: list[RetroEntry] = field(default_factory=list)
-
-    # Backward compat: priorities derived from tasks
-    @property
-    def priorities(self) -> list[Priority]:
-        return [
-            Priority(
-                rank=i + 1,
-                description=t.task,
-                venture=t.venture,
-                focus_pct="",
-                deadline=t.deadline,
-            )
-            for i, t in enumerate(self.tasks)
-            if t.status in ("TODO", "IN_PROGRESS", "BLOCKED")
-        ]
 
 
 class StateManager:
@@ -840,11 +815,6 @@ class StateManager:
         self.state_path.write_text("\n".join(lines), encoding="utf-8")
 
     # ─── Queries ─────────────────────────────────────────────────────
-
-    def get_top_priorities(self, n: int = 3) -> list[Priority]:
-        """Get top N active tasks as Priority objects (backward compat)."""
-        state = self.read()
-        return state.priorities[:n]
 
     def get_active_tasks(self, n: int | None = None) -> list[SprintTask]:
         """Get active tasks (TODO or IN_PROGRESS)."""
