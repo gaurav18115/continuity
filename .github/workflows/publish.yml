@@ -2,9 +2,9 @@ name: Publish to PyPI
 
 # Triggers on annotated tags like v0.3.0.
 #
-# REQUIRED secret: PYPI_API_TOKEN
-# Set it in repo settings → Secrets and variables → Actions → New repository secret.
-# Generate the token at https://pypi.org/manage/account/token/ — scope it to this project once registered.
+# Uses OIDC trusted publishing — no API token needed.
+# Requires PyPI project to have GitHub as a trusted publisher:
+# https://docs.pypi.org/trusted-publishers/using-trusted-publishers/
 
 on:
   push:
@@ -17,6 +17,7 @@ jobs:
     environment: pypi
     permissions:
       contents: read
+      id-token: write
 
     steps:
       - uses: actions/checkout@v4
@@ -40,5 +41,3 @@ jobs:
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
