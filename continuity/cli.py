@@ -324,7 +324,7 @@ def migrate(to_version, state_file):
 
 
 def main():
-    cli(obj={})
+    cli()
 
 
 if __name__ == "__main__":
